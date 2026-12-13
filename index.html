@@ -103,6 +103,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #actions button{text-align:left;background:#1b130ee8;min-width:150px;padding:7px 10px}
 #actions button b{color:var(--acc)}
 @media(pointer:coarse){#actions button b{display:none}} /* no keyboard: the key letters only cost room, and four buttons must fit one row */
+#gchip{position:absolute;left:50%;bottom:calc(84px + var(--sab));transform:translateX(-50%);z-index:6;background:#1b130ef0;border:1px solid var(--acc);border-radius:20px;padding:6px 14px;font-weight:700;white-space:nowrap}
 #buildhint{position:absolute;left:50%;bottom:calc(84px + var(--sab));transform:translateX(-50%);background:#1b130ee0;border:1px solid var(--ln);padding:5px 12px;border-radius:20px;font-size:12px;white-space:nowrap;pointer-events:none}
 #buildhint .m{color:var(--mut)}
 #mp-rep button{margin-top:6px}
@@ -150,6 +151,20 @@ claude-share{--claude-color:var(--txt);--claude-background:#33261d;--claude-radi
 .card .go{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
 .card .go button{padding:10px 18px;font-weight:700;font-size:14px}
 .card .go .pri{background:var(--acc);color:#1b130e;border-color:var(--acc)}
+.card .go button:disabled{opacity:.45;cursor:default}
+.nr-code{display:flex;gap:6px;align-items:center}
+.nr-code input,.sharebox{flex:1 1 auto;min-width:0;box-sizing:border-box;font:600 16px/1.2 ui-monospace,Menlo,monospace;color:var(--txt);background:#120c08;border:1px solid #5a4433;border-radius:6px;padding:8px 10px;user-select:text;-webkit-user-select:text}
+.nr-code input{letter-spacing:.06em;text-transform:uppercase}.nr-code input.bad{border-color:var(--bad)}
+.nr-code button{flex:none;padding:8px 10px;white-space:nowrap}
+.nr-msg{min-height:1.3em;font-size:13px;color:var(--mut);margin:6px 0}.nr-msg.bad{color:var(--bad)}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:7px 4px;font-weight:700}.seg button.on{background:var(--acc);color:#1b130e;border-color:var(--acc)}
+.seg small,.mods small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mods label{display:flex;gap:7px;align-items:flex-start;padding:7px;border:1px solid #5a4433;border-radius:6px;background:#241a14;font-size:13px;line-height:1.3;cursor:pointer}
+.mods label.on{border-color:var(--acc)}.mods input{flex:none;margin:1px 0 0;accent-color:var(--acc)}.mods.locked label{opacity:.55;cursor:default}
+.score{font:700 44px/1 "Chakra Petch",sans-serif;color:var(--acc);margin:10px 0 6px}.score small{font:700 15px Inter,sans-serif;color:var(--good);margin-left:10px;vertical-align:middle}
+.brk{width:100%;border-collapse:collapse;font-size:13px}.brk td{padding:4px 0;border-bottom:1px solid #45342769}.brk td+td{text-align:right;font-variant-numeric:tabular-nums;padding-left:10px}
+.sharebox{display:block;width:100%;margin-top:10px;resize:none}
 #btn-quests .qi{display:none;vertical-align:-3px}
 .card .term{font-family:ui-monospace,Menlo,monospace;color:#ffb347;background:#0d0b08;border:1px solid #5a3a10;border-radius:6px;padding:14px;max-height:60vh;overflow:auto}
 .card .term h1{font-size:15px;letter-spacing:.1em;color:#ffcf7a;margin:0 0 6px}.card .term h2{font-size:13px;margin:12px 0 4px;color:#ffcf7a}.card .term p{margin:0;line-height:1.5}
@@ -208,13 +223,14 @@ button.tipbox{display:block;width:100%;text-align:left}
  #actions button{min-width:0;padding:6px 5px}
  #actions .lg{display:none}#actions .sm{display:inline}
  #buildhint{bottom:calc(166px + var(--sab));max-width:calc(100% - 16px);white-space:normal;text-align:center}
+ #gchip{bottom:calc(166px + var(--sab))}
  #mm{width:96px;height:64px;top:8px}#mpanel:not(.hidden)~#mm{display:none}
 #mpanel{left:calc(8px + var(--sal));right:calc(8px + var(--sar));top:8px;width:auto;max-height:calc(100% - 176px - var(--sab))}
  .toast{max-width:calc(100vw - 24px)}
  .card{padding:18px}.card h1{font-size:28px}
  #btn-quests .ql{display:none}#btn-quests .qi{display:inline}
 }
-@media(max-height:500px){#hcats{display:none}.slot.off{display:flex}#actions{bottom:calc(68px + var(--sab))}#buildhint{bottom:calc(118px + var(--sab))}#mpanel{max-height:calc(100% - 128px - var(--sab))}}
+@media(max-height:500px){#hcats{display:none}.slot.off{display:flex}#actions{bottom:calc(68px + var(--sab))}#buildhint{bottom:calc(118px + var(--sab))}#gchip{bottom:calc(118px + var(--sab))}#mpanel{max-height:calc(100% - 128px - var(--sab))}}
 @media(pointer:coarse){button{min-height:40px}.srow select{font-size:16px;min-height:40px}.speed button{min-width:40px}body.touch #actions b{display:none}}
 @media(prefers-reduced-motion:reduce){#side{transition:none}.qn.ready{animation:none}}
 </style>
@@ -243,6 +259,7 @@ button.tipbox{display:block;width:100%;text-align:left}
   <canvas id="cv"></canvas>
   <div id="mpanel" class="hidden"></div>
   <canvas id="mm" title="Map (N)" aria-label="Open the map" role="button"></canvas>
+  <button id="gchip" class="hidden"></button>
   <div id="actions">
    <button id="a-drink"><b>Q</b> <span class="lg">Drink water</span><span class="sm">Drink</span> <span id="c-water"></span></button>
    <button id="a-batt"><b>E</b> <span class="lg">Swap battery</span><span class="sm">Battery</span> <span id="c-batt"></span></button>
@@ -317,13 +334,15 @@ const BAL={
  gear:{drill:.5,armor:.6,liner:.7,medkit:50}, // carried gear: drill ×gather time, armor ×bite damage, liner ×suit drain; a Medkit's Health
  crystalChance:.02,             // share of sifts, by hand or Auto-Sifter, that turn up a Xeno Crystal
  wreck:{pod_core:1,crystal:2,scrap:15,titanium_ore:6}, // what opening a derelict escape pod gives
+ hullScrap:1,                   // share of each hull and debris tile's scrap a new map keeps (Scarce scrap: 0.6)
  // Colony outposts (docs/specs/2026-12-11-ruins-and-story-design.md): placement in tiles, holds in seconds, vaults, burrows,
  // the Survey Tower's reach and the Med Station's healing
  ruins:{minDist:22,apart:14,crateHold:2,termHold:1,vault:{mw:15,time:45},burrow:{range:15,every:25,max:2,hold:5,drop:{crystal:3}},survey:{explore:14,light:8},med:{range:3,heal:4}},
  sound:{master:.5,sfx:.8,ambience:.35}, // overall, effects and background (wind, night drone, factory hum), 0 to 1
  dayLength:360                  // seconds for a full day/night cycle
 };
-const TILE=32,STEP=0.05,DAY=BAL.dayLength,BELT_SPEED=BAL.beltSpeed,GAP=0.34,REGROW=75,SAVE_KEY='dustfall_save_v1',SAVE_V=5;
+const BAL0=JSON.parse(JSON.stringify(BAL)); // the untouched numbers: applyRun starts every run from these
+const TILE=32,STEP=0.05,DAY=BAL.dayLength,BELT_SPEED=BAL.beltSpeed,GAP=0.34,REGROW=75,SAVE_KEY='dustfall_save_v1',SAVE_V=6;
 let W=60,H=40; // the map's size, set per game by setMapSize: 90×60 for new games, 60×40 for saves from before
 const DX=[1,0,-1,0],DY=[0,1,0,-1];
 const T_SAND=0,T_ROCK=1,T_HULL=2,T_IRON=3,T_COPPER=4,T_SILICA=5,T_ICE=6,T_PLANT=7,T_DEBRIS=8,T_SCORCH=9,T_TITANIUM=10,T_WRECK=11,T_RUIN=12,T_FLOOR=13,T_LOOT=14,T_TERM=15,T_BURROW=16;
@@ -462,9 +481,9 @@ const handedAll=ph=>Object.keys(BAL.phases[ph]).reduce((t,k)=>t+handed(ph,k),0);
 // Rewards are supplies only, never phase parts. `node check.js` prints the totals; they must match
 // docs/specs/2026-12-10-quest-book-design.md (235 scrap, 12 batteries, 22 water, 8 ice, 46 biomass).
 const QUESTS=[
- {id:'salvage',ch:0,main:1,t:'Salvage the hull',g:'Salvage 15 Scrap Metal',d:'Hold on the grey ship hull.',n:15,p:()=>S.stats.scrap,needs:[],pay:{scrap:10}},
+ {id:'salvage',ch:0,main:1,t:'Salvage the hull',g:'Salvage 15 Scrap Metal',d:'Tap the grey ship hull.',n:15,p:()=>S.stats.scrap,needs:[],pay:{scrap:10}},
  {id:'drink',ch:0,t:'Drink up',g:'Drink a Water Canister',d:'Use Drink (Q) once thirst starts to fall.',n:1,p:()=>S.stats.drunk,needs:[],pay:{ice:3}},
- {id:'sift',ch:0,t:'Sift the dust',g:'Sift 5 Regolith Dust',d:'Hold on sand to scoop dust, then use Sift dust (F).',n:5,p:()=>S.stats.sifted,needs:['salvage'],pay:{ice:5}},
+ {id:'sift',ch:0,t:'Sift the dust',g:'Sift 5 Regolith Dust',d:'Double-tap sand to scoop dust, then use Sift dust (F).',n:5,p:()=>S.stats.sifted,needs:['salvage'],pay:{ice:5}},
  {id:'burner',ch:0,main:1,t:'First fire',g:'Build a Biomass Burner',d:'Put it next to the Hub, open it and load Biomass.',n:1,p:()=>count('burner'),needs:['salvage'],pay:{biomass:6}},
  {id:'crate',ch:0,t:'Storage',g:'Build a Storage Crate',d:'A crate holds 300 items and can feed a belt.',n:1,p:()=>count('crate'),needs:['salvage'],pay:{scrap:5}},
  {id:'condenser',ch:0,t:'Water from ice',g:'Build a Condenser',d:'Load Ice Shards and it melts them into Water Canisters.',n:1,p:()=>count('condenser'),needs:['sift'],pay:{water:2}},
@@ -527,7 +546,7 @@ let S=null,grid=[],terrC=null,tctx=null,plantIdx=[],wreckIdx=[];
 const cam={x:0,y:0,z:1.35};
 const mouse={x:0,y:0,down:false,in:false,tx:-1,ty:-1};
 const build={type:null,dir:0,lastTx:-1,lastTy:-1,lastBelt:null};
-const gather={active:false,x:0,y:0,p:0,got:false};
+const gather={active:false,x:0,y:0,p:0,got:false,keep:false};
 let running=false,floats=[],motes=[],dpr=1,uiT=0,saveT=0,rtime=0,panelB=null,keys={},lastSpeed=1,modalKind=null;
 const cv=$('cv'),ctx=cv.getContext('2d');
 
@@ -760,14 +779,96 @@ function drawB(g,type,px,py,dir,b,tm){
  if(b&&BUILD[type].power){const c=b.st==='No power'||b.st==='Low power'?'#ff5a4f':on?'#5fd68a':'#ffb347';g.fillStyle=c;g.beginPath();g.arc(px+26,py+6,2.6,0,7);g.fill();g.strokeStyle='#000a';g.stroke()}
 }
 
+// ================= RUNS =================
+// Difficulty and modifiers (docs/specs/2026-12-13-runs-and-scoring-design.md). f multiplies BAL numbers, named by path
+// ('*' is every key); set overwrites them. score is the share of the run's score multiplier, in whole percents.
+const RUNMODS={
+ E:{n:'Easy',score:75,d:'Drains ×0.75, half the creatures, parts ×0.75, 5 lives',
+  f:{'thirstDrain.*':.75,'suitDrain.*':.75,'mobs.nights.*.0':.5,'mobs.nights.*.1':.5,'phases.*.*':.75,'beacon.cost.*':.75},set:{'lives.start':5}},
+ N:{n:'Normal',score:100,d:'The standard game'},
+ H:{n:'Hard',score:150,d:'Drains ×1.25, creatures ×1.5 and tougher, parts ×1.25, 2 lives',
+  f:{'thirstDrain.*':1.25,'suitDrain.*':1.25,'mobs.nights.*.0':1.5,'mobs.nights.*.1':1.5,'mobs.nights.*.2':1.25,'phases.*.*':1.25,'beacon.cost.*':1.25},set:{'lives.start':2}},
+ S:{n:'Scorching days',score:15,d:'Thirst at peak heat ×1.6',f:{'thirstDrain.1':1.6}},
+ C:{n:'Scarce scrap',score:20,d:'Hull, debris and pod scrap ×0.6',f:{hullScrap:.6,'wreck.scrap':.6}},
+ U:{n:'Creature surge',score:25,d:'Creatures ×1.5, from the first night',f:{'mobs.nights.*.0':1.5,'mobs.nights.*.1':1.5},set:{'mobs.quietNights':0}},
+ D:{n:'Dust storms',score:15,d:'Solar ×0.5, sight 7 → 5 tiles',f:{solarMW:.5},set:{'walk.sight':5}},
+ W:{n:'Weak suit',score:15,d:'Suit drain ×1.4, charging ×0.7',f:{'suitDrain.*':1.4,chargeRate:.7}},
+ F:{n:'Fragile factory',score:15,d:'Building health ×0.6',f:{'mobs.buildHp.*':.6}}
+};
+const DIFFS='ENH',MODS='SCUDWF',B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford base 32: no I, L, O or U
+const ROUND=/^(mobs\.nights\.\d+\.[01]|phases\.|beacon\.cost\.|wreck\.|mobs\.buildHp\.)/; // counts: whole numbers
+const runPaths=(o,p,pre='')=>{const [h,...t]=p.split('.');return (h==='*'?Object.keys(o):[h]).flatMap(k=>t.length?runPaths(o[k],t.join('.'),pre+k+'.'):[pre+k])};
+const balAt=q=>{const ks=q.split('.'),k=ks.pop();return [ks.reduce((o,k)=>o[k],BAL),k]};
+// BAL back to BAL0, then the run's settings. In place: PHASES, BUILD and QUESTS hold references into BAL. Each number is
+// multiplied by everything that touches it, then rounded once, so Hard + Creature surge gives 3 × 2.25 = 7 Skitters.
+function applyRun(r){
+ (function back(a,b){for(const k in b)if(b[k]&&typeof b[k]==='object')back(a[k],b[k]);else a[k]=b[k]})(BAL,BAL0);
+ const f={},set={};
+ for(const c of r.d+r.m){const R=RUNMODS[c];for(const p in R.f)for(const q of runPaths(BAL,p))f[q]=(f[q]||1)*R.f[p];Object.assign(set,R.set)}
+ for(const q in f){const [o,k]=balAt(q);let v=o[k]*f[q];if(ROUND.test(q))v=Math.round(v);if(/^(phases|beacon)\./.test(q))v=Math.max(1,v);o[k]=v}
+ for(const q in set){const [o,k]=balAt(q);o[k]=set[q]}
+ BUILD.solar.gen=BAL.solarMW;BUILD.solar.desc=BUILD.solar.desc.replace(/Up to [\d.]+ MW/,'Up to '+BAL.solarMW+' MW'); // numbers the tables copied at startup
+ QUESTS.find(q=>q.id==='half2').n=Math.ceil(Object.values(BAL.phases[1]).reduce((a,b)=>a+b,0)/2);
+}
+// Scarce scrap: hull and debris scrap is written into the map, so a new map's tiles are scaled after genMap. Only those:
+// elsewhere res holds crate numbers and plant regrowth.
+function scaleScrap(m){if(BAL.hullScrap<1)for(let k=0;k<m.res.length;k++)if(m.terr[k]===T_HULL||m.terr[k]===T_DEBRIS)m.res[k]=Math.max(1,Math.round(m.res[k]*BAL.hullScrap))}
+const randomRun=()=>({seed:(Math.random()*1e9)|0,d:'N',m:'',daily:null});
+const runPct=r=>[...r.d+r.m].reduce((t,c)=>t+RUNMODS[c].score,0);
+const runName=r=>[...r.d+r.m].map(c=>RUNMODS[c].n).join(' + ');
+// A run code: the seed in 6 characters, the difficulty, the modifiers in table order. K7Q2MX-H-SC, or K7Q2MX-N.
+function encodeCode(r){let c='',n=r.seed;for(let i=0;i<6;i++){c=B32[n&31]+c;n>>>=5}return c+'-'+r.d+(r.m?'-'+r.m:'')}
+function parseCode(t){
+ const c=String(t).toUpperCase().replace(/[\s-]/g,''),m=c.match(/^([0-9A-Z]{6})([ENH])([A-Z]*)$/);
+ if(!m||[...m[1]].some(ch=>!B32.includes(ch))||[...m[3]].some(ch=>!MODS.includes(ch))||new Set(m[3]).size<m[3].length)return null;
+ let seed=0;for(const ch of m[1])seed=seed*32+B32.indexOf(ch);
+ return {seed,d:m[2],m:[...MODS].filter(ch=>m[3].includes(ch)).join(''),daily:null}}
+// Today's map: the seed from the local date, Normal plus one modifier in table order, a new one every day since 2026-01-01.
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function dailyRun(key){
+ let h=2166136261;for(const ch of key)h=Math.imul(h^ch.charCodeAt(0),16777619);
+ const [y,mo,d]=key.split('-').map(Number),n=Math.round((Date.UTC(y,mo-1,d)-Date.UTC(2026,0,1))/864e5);
+ return {seed:(h>>>0)%1e9,d:'N',m:MODS[(n%6+6)%6],daily:key}}
+// The score of a finished run, from a save object: S, or the save that ended it in another tab or on another device.
+function scoreRun(s){
+ const day=Math.floor(s.time/DAY+.04)+1,ph=Math.min(s.phase||0,3),dn=s.stats.deaths||0,L=[];
+ if(ph)L.push([ph+' escape phase'+(ph>1?'s':'')+' completed',1000*ph]);
+ if(s.won){L.push(['Escaped',4000]);if(day<20)L.push([`Escaped on day ${day}, ${20-day} under day 20`,200*(20-day)])}
+ else L.push([`Survived to day ${day}`+(day>15?' (counts up to 15)':''),100*Math.min(day,15)]);
+ if(dn)L.push([dn+(dn>1?' deaths':' death'),-300*dn]);
+ const pct=runPct(s.run||{d:'N',m:''}),sum=L.reduce((t,l)=>t+l[1],0);
+ return {total:Math.round(Math.max(0,sum)*pct/1000)*10,lines:L,pct,day}}
+// Records, on this device only. addRecord folds a finished run in and names the records it beat: only records that
+// existed count, so a first run, a first try on a code or the day's first try isn't a "new best".
+const REC_KEY='dustfall_records';
+function loadRecords(){ // damaged storage reads as empty parts, so ending a run can never throw here
+ const ob=v=>v&&typeof v==='object'&&!Array.isArray(v);let r=null;try{r=JSON.parse(localStorage.getItem(REC_KEY))}catch(e){}
+ if(!ob(r))return {};if(!ob(r.diff))r.diff={};r.codes=Array.isArray(r.codes)?r.codes.filter(Array.isArray):[];if(!ob(r.daily))r.daily={};if(!ob(r.best))delete r.best;return r}
+function addRecord(R,s,date){
+ const sc=scoreRun(s),t=sc.total,r=s.run,dk=r?r.d:'N',news=[],beat=(o,label)=>{if(o!=null&&t>o)news.push(label);return o==null||t>o};
+ R.diff=R.diff||{};R.codes=R.codes||[];R.daily=R.daily||{};
+ if(beat(R.best&&R.best.score,'Best overall'))R.best={score:t,code:r?encodeCode(r):'',date};
+ const D=R.diff[dk]=R.diff[dk]||{};if(beat(D.best,'Best on '+RUNMODS[dk].n))D.best=t;
+ if(s.won&&(D.fast==null||sc.day<D.fast)){if(D.fast!=null)news.push('Fastest escape on '+RUNMODS[dk].n);D.fast=sc.day}
+ if(r){const c=encodeCode(r),i=R.codes.findIndex(e=>e[0]===c),old=i<0?null:R.codes.splice(i,1)[0][1];R.codes.unshift([c,beat(old,'Best on this code')?t:old]);R.codes.length=Math.min(R.codes.length,20)}
+ if(r&&r.daily){if(beat(R.daily[r.daily],"Today's best"))R.daily[r.daily]=t;const ks=Object.keys(R.daily).sort();while(ks.length>30)delete R.daily[ks.shift()]}
+ return news}
+// Once per run, as it ends here (win, last death). A run with test tools used isn't recorded. The iOS app keeps a copy.
+function recordRun(){
+ if(S.recorded||S.dev)return;S.recorded=true;
+ const R=loadRecords();S.news=addRecord(R,S,S.run&&S.run.daily||dayKey(new Date()));
+ const j=JSON.stringify(R);try{localStorage.setItem(REC_KEY,j)}catch(e){}
+ try{window.webkit?.messageHandlers?.records?.postMessage(j)}catch(e){}
+}
+
 // ================= GAME SETUP =================
 // Everything sized by the map is made here: by a new game (90×60) and by every load (the save's own size).
 function setMapSize(w,h){W=w;H=h;lit=new Uint8Array(W*H);toMe=new Float64Array(W*H);toMachines=new Float64Array(W*H);
  if(typeof fogC!=='undefined'){fogC.width=W;fogC.height=H;fogDirty=true}}
-function newGame(){
- setMapSize(90,60);
- const seed=(Math.random()*1e9)|0,m=genMap(seed);
- S={v:SAVE_V,w:W,h:H,seed,time:0,speed:1,terr:m.terr,res:m.res,buildings:[],nextId:1,
+function newGame(run=randomRun()){
+ applyRun(run);setMapSize(90,60);
+ const seed=run.seed,m=genMap(seed);scaleScrap(m);
+ S={v:SAVE_V,id:Math.random().toString(36).slice(2,10),run,w:W,h:H,seed,time:0,speed:1,terr:m.terr,res:m.res,buildings:[],nextId:1,
   inv:{scrap:40,water:4,battery:1,biomass:10,dust:6,iron_ore:6,copper_ore:5,ice:3},
   M:{thirst:100,suit:100,core:37,collapse:0},phase:0,submitted:{},handQ:[],handProg:0,
   stats:{scrap:0,sifted:0,crafted:0,placed:0,ingots:0},pw:{demand:0,cap:0,sat:1},dead:false,won:false,hub:{x:m.hx,y:m.hy},outposts:m.outposts};
@@ -791,9 +892,10 @@ function topUp(){
  return [ti,wr];
 }
 function afterLoad(){
+ applyRun(S.run||{d:'N',m:''}); // before anything reads BAL
  setMapSize(S.w||60,S.h||40); // a save from before this round is 60×40
  topUp();
- S.v=SAVE_V;S.outposts=S.outposts||[];S.logs=S.logs||{};S.bp=S.bp||{};S.marks=S.marks||[];S.read=S.read||[];S.quests=S.quests||{};S.stats.hub=S.stats.hub||0;S.stats.drunk=S.stats.drunk||0; // new games, and saves from before the quest book
+ S.v=SAVE_V;S.outposts=S.outposts||[];S.logs=S.logs||{};S.bp=S.bp||{};S.marks=S.marks||[];S.read=S.read||[];S.quests=S.quests||{};S.stats.hub=S.stats.hub||0;S.stats.drunk=S.stats.drunk||0;S.stats.deaths=S.stats.deaths||0; // new games, and saves from before the quest book
  carvePaths(S.terr,S.hub.x,S.hub.y); // dig through rock to any cut-off area; costs nothing on a connected map
  grid=new Array(W*H).fill(null);for(const b of S.buildings){grid[b.y*W+b.x]=b;if(b.type==='splitter'&&!(b.out&&b.rr))splitInit(b)}
  fogInit();me0.x=S.me.x;me0.y=S.me.y;route=goal=null;freeLook=false;press.on=false;updateSight();
@@ -944,10 +1046,37 @@ function walkTick(dt){
  if(goal){if(inReach(goal.x,goal.y,reachOf(goal))){const g=goal;goal=null;route=null;fireGoal(g)}else if(!route)goal=null}
 }
 function fireGoal(g){
- if(g.act==='gather'){if(mouse.down){gather.active=true;gather.x=g.x;gather.y=g.y;gather.p=0}}
+ if(g.act==='gather'){if(mouse.down||gather.keep){gather.active=true;gather.x=g.x;gather.y=g.y;gather.p=0}}
  else if(g.act==='open'){const b=at(g.x,g.y);if(b)openPanel(b)}
  else if(g.act==='place'&&build.type===g.type)placeAt(g.x,g.y);
  else if(g.act==='pack'){const p=packAt(g.x,g.y);if(p)pickPack(p)}
+}
+// Tap to keep gathering (docs/specs/2026-12-13-runs-and-scoring-design.md). With gather.keep set, gathering carries on
+// after you let go until stopGather: you tap elsewhere, a bite, a meter at its warning level, a screen or panel opens,
+// or the tile runs out (the tick then clears keep). A resource is an explored tile with no building or pack on it.
+const RES_T=new Set([T_HULL,T_DEBRIS,T_IRON,T_COPPER,T_SILICA,T_ICE,T_PLANT,T_TITANIUM,T_WRECK,T_LOOT,T_TERM,T_BURROW]);
+const bareTile=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&S.seen[y*W+x]&&!at(x,y)&&!packAt(x,y);
+const isRes=(x,y)=>bareTile(x,y)&&RES_T.has(S.terr[y*W+x]);
+const isDust=(x,y)=>bareTile(x,y)&&isOpen(S.terr[y*W+x])&&S.terr[y*W+x]!==T_FLOOR;
+const lowMeter=()=>S.M.thirst<25?'Thirst':S.M.suit<20?'Suit power':S.M.hp<30?'Health':''; // the warning levels, where the beep starts
+const gName=(x,y)=>{const t=S.terr[y*W+x];return isNode(t)?NODE_NAME[t]:t===T_HULL||t===T_DEBRIS?'Hull wreckage':t===T_PLANT?'Dune Scrub':t===T_WRECK?'Escape pod':t===T_LOOT?'Supply crate':t===T_TERM?'Log terminal':t===T_BURROW?'Burrow':'Dust'};
+function keepGather(x,y){
+ const lo=lowMeter();if(lo){toast(lo+' low: hold to gather.','bad');walkTo(x,y,null);return}
+ Object.assign(gather,{keep:true,x,y,p:0});
+ if(inReach(x,y,BAL.walk.gatherReach)){route=goal=null;gather.active=true}else{gather.active=false;walkTo(x,y,{act:'gather',x,y})}
+}
+function stopGather(why){const k=gather.keep;gather.keep=gather.active=false;if(goal&&goal.act==='gather')route=goal=null;if(why&&k)toast('Stopped: '+why+'.')}
+let lastTap=null;
+// A finished tap, or a hold let go before anything was gathered (held): a second tap within 0.35 s and 24 px of the first
+// is a double tap, which keeps scooping the first tap's sand; a tap on a resource keeps gathering it; anything else walks
+// there or opens what's there, as before.
+function tapAt(x,y,held){
+ const t=now(),d=!held&&lastTap&&t-lastTap.t<.35&&Math.hypot(press.sx-lastTap.sx,press.sy-lastTap.sy)<24?lastTap:null;
+ lastTap=held?null:{t,sx:press.sx,sy:press.sy,x,y};
+ if(d&&isDust(d.x,d.y)){lastTap=null;keepGather(d.x,d.y);return}
+ if(!held&&isRes(x,y)){keepGather(x,y);return}
+ const b=S.seen[y*W+x]?at(x,y):null; // unexplored ground hides a vault
+ if(packAt(x,y))walkTo(x,y,{act:'pack',x,y});else if(!b)walkTo(x,y,null);else if(inReach(x,y,BAL.walk.buildReach))openPanel(b);else walkTo(x,y,{act:'open',x,y})
 }
 // Where to draw you: between the last two ticks, so walking looks smooth at any frame rate.
 const meAt=()=>{const f=clamp(acc/STEP,0,1);return {x:me0.x+(S.me.x-me0.x)*f,y:me0.y+(S.me.y-me0.y)*f}};
@@ -1059,6 +1188,7 @@ function mobsTick(dt){
 // A bite: Health down, the red flash and the death message. With no other order you strike back with the cutter.
 function hurtMe(n,m){
  const M=S.M;if(S.god||S.grace>0)return; // just woke up: a few seconds safe
+ if(gather.keep)stopGather('bitten');
  n=biteDmg(n);M.hp=Math.max(0,M.hp-n);M.hurtT=0;sfx('bite');haptic('medium');M.lastBy=m.k;flash=1;floatTxt('-'+n,'#ff6a5a',S.me.x-.5,S.me.y-1);
  if(!S.toldFight){S.toldFight=1;toast('Tap a creature to fight it.')}
  if(!fight&&!route&&!goal&&!gather.active)fight={id:m.id,melee:1,t:0};
@@ -1122,13 +1252,13 @@ function wakeSpot(){
 // Every cause of death comes through here: dehydration, heatstroke, hypothermia, creatures.
 function die(msg){
  if(S.dead||S.won)return; // a win earlier in the same tick stands
- sfx('die');haptic('heavy');
- if(S.lives<=1){S.lives=0;S.dead=true;running=false;save(true);showModal('dead',msg);return}
+ sfx('die');haptic('heavy');S.stats.deaths=(S.stats.deaths||0)+1;
+ if(S.lives<=1){S.lives=0;S.dead=true;running=false;recordRun();save(true);showModal('dead',msg);return}
  S.lives--;const p=dropPack(),w=wakeSpot();
  Object.assign(S.M,{thirst:100,suit:100,core:37,collapse:0,hp:BAL.mobs.hp,hurtT:BAL.mobs.regenDelay});
  for(const k in BAL.lives.kit)addInv(k,BAL.lives.kit[k]);
  S.me.x=me0.x=w.x;S.me.y=me0.y=w.y;S.grace=BAL.lives.grace;
- route=goal=null;freeLook=false;press.on=false;mouse.down=false;gather.active=false;fight=null;mapT=0; // letting go to press Wake up does nothing
+ route=goal=null;freeLook=false;press.on=false;mouse.down=false;gather.active=gather.keep=false;fight=null;mapT=0; // letting go to press Wake up does nothing
  updateSight();closePanel();cancelBuild();centerCam();
  running=false;save(true); // a reload can't undo a death
  showModal('wake',`${msg}${p?' Your pack, with everything you carried, lies where you fell.':''} You wake beside ${w.pod?'your Clone Pod':'the Hub'}.`);
@@ -1146,10 +1276,11 @@ function shellDone(b){
 // Claude account's ({save,savedAt,rev}), by when each was saved; if that one is finished there is no save, and an older
 // live copy underneath never comes back. replaces(): a save goes to the account without asking when it's the death of
 // the run the account holds live (same seed), or when the account holds another run that is finished.
-function saveMeta(json){try{const o=JSON.parse(json);return {at:o.savedAt||0,dead:!!o.dead,won:!!o.won,over:!!(o.dead||o.won),seed:o.seed}}catch(e){return {at:0,dead:false,won:false,over:false}}}
+function saveMeta(json){try{const o=JSON.parse(json);return {at:o.savedAt||0,dead:!!o.dead,won:!!o.won,over:!!(o.dead||o.won),seed:o.seed,id:o.id}}catch(e){return {at:0,dead:false,won:false,over:false}}}
 function pickSave(l,c){const a=l?{json:l}:null,b=c?{json:c.save,c}:null,[n,o]=c&&c.savedAt>(l?saveMeta(l).at:-1)?[b,a]:[a,b],live=x=>x&&!saveMeta(x.json).over;
- return live(n)?n:n&&live(o)&&saveMeta(o.json).seed!==saveMeta(n.json).seed?o:null} // a finished run hides its own older copies, not another run
-const replaces=(mine,theirs)=>{const a=saveMeta(mine),b=saveMeta(theirs);return a.seed===b.seed?a.over&&!b.over:b.over};
+ return live(n)?n:n&&live(o)&&!sameRun(saveMeta(o.json),saveMeta(n.json))?o:null} // a finished run hides its own older copies, not another run
+const replaces=(mine,theirs)=>{const a=saveMeta(mine),b=saveMeta(theirs);return sameRun(a,b)?a.over&&!b.over:b.over};
+const sameRun=(a,b)=>a.id&&b.id?a.id===b.id:a.seed===b.seed; // saves from before run ids go by the seed
 
 // ================= BELTS =================
 // Belts carry up to 3 items each (p: 0 at the back edge, 1 at the front). A splitter is a belt tile with three outputs,
@@ -1223,8 +1354,10 @@ function tick(dt){
  fightTick(dt);
  walkTick(dt);
  mobsTick(dt);
- if(gather.active&&!inReach(gather.x,gather.y,BAL.walk.gatherReach))gather.active=false;
- if(gather.active){gather.p+=dt/gatherTime(gather.x,gather.y);if(gather.p>=1){gather.p=0;gather.got=true;doGather(gather.x,gather.y);if(!mouse.down)gather.active=false}}
+ if(gather.active&&!inReach(gather.x,gather.y,BAL.walk.gatherReach))stopGather();
+ if(gather.keep&&gather.active&&lowMeter())stopGather(lowMeter()+' low');
+ if(gather.active){gather.p+=dt/gatherTime(gather.x,gather.y);if(gather.p>=1){gather.p=0;gather.got=true;doGather(gather.x,gather.y);if(!mouse.down&&!gather.keep)gather.active=false}}
+ if(gather.keep&&!gather.active&&!(goal&&goal.act==='gather'))gather.keep=false; // the tile ran out, or something else ended it
  // power
  let demand=0;for(const b of S.buildings){b.want=wantsPower(b);if(b.want)demand+=BUILD[b.type].power*mkOf(b).power}
  let cap=0;const sf=Math.max(0,sun());
@@ -1303,7 +1436,7 @@ const MNAME={smelter:'Smelter',assembler:'Assembler',condenser:'Condenser',plant
 function phaseNeed(i){return i<3?BAL.phases[i]:BAL.beacon.cost}
 function devHTML(){
  const f=n=>Math.round(n*10)/10;
- let h=`<h1>Balance panel</h1><p style="color:var(--mut)">Each phase broken down to raw resources and machine time, using the numbers in the <b>BAL</b> block at the top of the script. The bold number is how many machines each stage needs (one recipe per machine, one ore type per miner) to finish in the target time, if they run nonstop. Real play loses time to building, so treat it as a minimum.</p>`;
+ let h=`<h1>Balance panel</h1><p style="color:var(--acc)">This run: ${esc(runName(S.run||{d:'N',m:''}))}. The numbers below are this run's.</p><p style="color:var(--mut)">Each phase broken down to raw resources and machine time, using the numbers in the <b>BAL</b> block at the top of the script. The bold number is how many machines each stage needs (one recipe per machine, one ore type per miner) to finish in the target time, if they run nonstop. Real play loses time to building, so treat it as a minimum.</p>`;
  for(let i=0;i<4;i++){
   const need=phaseNeed(i),{raw,mt}=expand(need),tgt=BAL.targetMinutes[i]*60;
   const stages=Object.keys(mt).map(rid=>[`${MNAME[RECIPES[rid].m]||RECIPES[rid].m} · ${RECIPES[rid].n}`,mt[rid]])
@@ -1323,6 +1456,7 @@ function devHTML(){
  return h;
 }
 function devAction(a,i){
+ S.dev=true; // a run where test tools were used isn't recorded
  if(a==='die'){closeModal();die('You pressed Die now in the balance panel.');return} // not back to this panel: it would cover the death screen
  if(a==='life'){S.lives=Math.min(BAL.lives.max,S.lives+1);toast(`Lives: ${S.lives}.`,'good')}
  if(a==='jump'){S.phase=i;S.submitted={};renderHotbar();renderMile();renderFab();toast(`Jumped to ${PHASES[i].n}.`,'good')}
@@ -1456,7 +1590,7 @@ function submitParts(){
  }else toast(`Submitted ${n} part${n>1?'s':''}.`);
  renderMile();
 }
-function win(){if(S.won)return;S.won=true;running=false;save(true);showModal('won')}
+function win(){if(S.won)return;S.won=true;running=false;recordRun();save(true);showModal('won')}
 
 // ================= INPUT =================
 function screenToTile(mx,my){return [Math.floor((cam.x+mx/cam.z)/TILE),Math.floor((cam.y+my/cam.z)/TILE)]}
@@ -1475,21 +1609,24 @@ function pressStart(tx,ty,sx,sy){
  endFight();
  // A creature wins the tap unless it stands on a machine (whose Repair button must stay reachable); belts never need repair.
  const tb=at(tx,ty),m=!(tb&&!isBelt(tb))&&mobNear((cam.x+sx/cam.z)/TILE,(cam.y+sy/cam.z)/TILE);
- if(m){fight={id:m.id,t:0};route=goal=null;gather.active=false;return} // press.on stays off: letting go does nothing more
- const pk=packAt(tx,ty);if(pk&&inReach(tx,ty,BAL.walk.gatherReach)){gather.active=false;pickPack(pk);return} // press.on stays off
- Object.assign(press,{on:true,held:false,t0:now(),x:tx,y:ty,sx,sy});gather.got=false;
+ if(m){stopGather();fight={id:m.id,t:0};route=goal=null;return} // press.on stays off: letting go does nothing more
+ const pk=packAt(tx,ty);if(pk&&inReach(tx,ty,BAL.walk.gatherReach)){stopGather();pickPack(pk);return} // press.on stays off
+ Object.assign(press,{on:true,held:false,k:gather.keep,t0:now(),x:tx,y:ty,sx,sy});if(press.k)return; // keep-going: decided when it ends
+ gather.got=false;
  if(!at(tx,ty)&&tx>=0&&ty>=0&&tx<W&&ty<H&&inReach(tx,ty,BAL.walk.gatherReach)){gather.active=true;gather.x=tx;gather.y=ty;gather.p=0}
 }
 function pressHold(){ // from the frame loop
  if(!press.on||press.held||now()-press.t0<.25)return;press.held=true;
  const {x,y}=press;
+ if(press.k){press.k=false;stopGather();gather.got=false; // a hold while keep-going: stop it, then hold as usual
+  if(!at(x,y)&&x>=0&&y>=0&&x<W&&y<H&&inReach(x,y,BAL.walk.gatherReach)){Object.assign(gather,{active:true,x,y,p:0});return}}
  const pk=packAt(x,y);if(!gather.active&&!gather.got&&(pk||!at(x,y))&&x>=0&&y>=0&&x<W&&y<H)walkTo(x,y,{act:pk?'pack':'gather',x,y})
 }
 function pressEnd(sx,sy){
- const {x,y}=press;
- if(press.on&&!gather.got&&Math.hypot(sx-press.sx,sy-press.sy)<12){const b=S.seen[y*W+x]?at(x,y):null; // unexplored ground hides a vault
-  if(packAt(x,y))walkTo(x,y,{act:'pack',x,y});else if(!b)walkTo(x,y,null);else if(inReach(x,y,BAL.walk.buildReach))openPanel(b);else walkTo(x,y,{act:'open',x,y})}
- press.on=false;gather.active=false;
+ const {x,y}=press,near=Math.hypot(sx-press.sx,sy-press.sy)<12;
+ if(press.on&&press.k){if(!press.held&&near){stopGather();tapAt(x,y,false)}press.on=false;return} // keep-going: a tap stops it and does its own job
+ if(press.on&&!gather.got&&near)tapAt(x,y,press.held);
+ press.on=false;if(!gather.keep)gather.active=false;
 }
 // Zoom keeping screen point (ax,ay) still. While the camera follows you, that point is you.
 function zoomAt(z1,ax,ay){const z0=cam.z,wx=cam.x+ax/z0,wy=cam.y+ay/z0;cam.z=z1;cam.x=wx-ax/z1;cam.y=wy-ay/z1}
@@ -1503,7 +1640,7 @@ function moveTo(tx,ty){
    if(build.type==='conveyor'){const d=nx>cx?0:nx<cx?2:ny>cy?1:3;build.dir=d;if(build.lastBelt&&build.lastBelt.x===cx&&build.lastBelt.y===cy)build.lastBelt.dir=d}
    const b=tryPlace(build.type,nx,ny,build.dir,true);build.lastBelt=b;cx=nx;cy=ny}
  }
- if(mouse.down&&!build.type&&gather.active){gather.active=false}
+ if(mouse.down&&!build.type&&gather.active&&!gather.keep){gather.active=false}
  if(mouse.rdown&&!build.type)deconstruct(at(tx,ty));
 }
 function placeAt(tx,ty){
@@ -1515,7 +1652,7 @@ cv.addEventListener('mousemove',e=>{if(touchUI)return;const r=cv.getBoundingClie
  const [tx,ty]=screenToTile(mouse.x,mouse.y);moveTo(tx,ty);
  showCanvasTip(e.clientX,e.clientY);
 });
-cv.addEventListener('mouseleave',()=>{mouse.in=false;mouse.down=false;press.on=false;mouse.mdrag=false;gather.active=false;hideTip()});
+cv.addEventListener('mouseleave',()=>{mouse.in=false;mouse.down=false;press.on=false;mouse.mdrag=false;if(!gather.keep)gather.active=false;hideTip()});
 cv.addEventListener('mousedown',e=>{
  if(!running||touchUI)return;const rc=cv.getBoundingClientRect();mouse.x=e.clientX-rc.left;mouse.y=e.clientY-rc.top;mouse.in=true;
  const [tx,ty]=screenToTile(mouse.x,mouse.y);mouse.tx=tx;mouse.ty=ty;
@@ -1525,7 +1662,7 @@ cv.addEventListener('mousedown',e=>{
  if(build.type){placeAt(tx,ty);return}
  pressStart(tx,ty,mouse.x,mouse.y);
 });
-addEventListener('mouseup',e=>{if(e.button===0){if(mouse.down&&!build.type)pressEnd(mouse.x,mouse.y);mouse.down=false;gather.active=false;build.lastBelt=null}if(e.button===1)mouse.mdrag=false;if(e.button===2)mouse.rdown=false});
+addEventListener('mouseup',e=>{if(e.button===0){if(mouse.down&&!build.type)pressEnd(mouse.x,mouse.y);mouse.down=false;if(!gather.keep)gather.active=false;build.lastBelt=null}if(e.button===1)mouse.mdrag=false;if(e.button===2)mouse.rdown=false});
 cv.addEventListener('wheel',e=>{e.preventDefault();const z1=clamp(cam.z*(e.deltaY<0?1.12:1/1.12),.55,2.4);if(freeLook)zoomAt(z1,mouse.x,mouse.y);else zoomOnMe(z1)},{passive:false});
 // Touch: tap to walk or open a machine or belt, hold to gather (walking over first if needed), drag to look around, pinch to zoom.
 // While building: drag lays belts; other buildings follow the finger and place on lift; two fingers pan.
@@ -1535,7 +1672,7 @@ const pinch=()=>{const [a,b]=[...tp.values()];return {mx:(a.x+b.x)/2,my:(a.y+b.y
 cv.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'||!running)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
  const [x,y]=cvPos(e);tp.set(e.pointerId,{x,y});
- if(tp.size===2){endFight();gather.active=false;mouse.down=false;mouse.in=false;press.on=false;build.lastBelt=null;tg.pend=false;tg.mode='pinch';Object.assign(tg,pinch());return}
+ if(tp.size===2){endFight();if(!gather.keep)gather.active=false;mouse.down=false;mouse.in=false;press.on=false;build.lastBelt=null;tg.pend=false;tg.mode='pinch';Object.assign(tg,pinch());return}
  if(tp.size>2)return;
  mouse.x=x;mouse.y=y;mouse.in=true;const [tx,ty]=screenToTile(x,y);mouse.tx=tx;mouse.ty=ty;
  tg.mode='tap';tg.sx=x;tg.sy=y;tg.t0=now();tg.pend=!!build.type;
@@ -1549,7 +1686,7 @@ cv.addEventListener('pointermove',e=>{
   Object.assign(tg,p)}return}
  mouse.x=x;mouse.y=y;
  if(!build.type){
-  if(tg.mode==='tap'&&now()-tg.t0<.25&&Math.hypot(x-tg.sx,y-tg.sy)>12){tg.mode='pan';freeLook=true;endFight();gather.active=false;mouse.down=false;mouse.in=false;press.on=false} // held 0.25 s: a hold, never a pan
+  if(tg.mode==='tap'&&now()-tg.t0<.25&&Math.hypot(x-tg.sx,y-tg.sy)>12){tg.mode='pan';freeLook=true;endFight();if(!gather.keep)gather.active=false;mouse.down=false;mouse.in=false;press.on=false} // held 0.25 s: a hold, never a pan
   if(tg.mode==='pan'){cam.x-=(x-tg.sx)/cam.z;cam.y-=(y-tg.sy)/cam.z;tg.sx=x;tg.sy=y}
   return}
  const [tx,ty]=screenToTile(x,y);
@@ -1563,12 +1700,13 @@ function touchEnd(e){
  if(e.type==='pointerup'&&running&&tg.mode==='tap'){
   if(build.type){if(tg.pend)placeAt(mouse.tx,mouse.ty)}
   else pressEnd(mouse.x,mouse.y)}
- tg.mode=null;tg.pend=false;mouse.down=false;mouse.in=false;press.on=false;gather.active=false;build.lastBelt=null;
+ tg.mode=null;tg.pend=false;mouse.down=false;mouse.in=false;press.on=false;if(!gather.keep)gather.active=false;build.lastBelt=null;
 }
 cv.addEventListener('pointerup',touchEnd);cv.addEventListener('pointercancel',touchEnd);
 addEventListener('keydown',e=>{
- if(e.key.toLowerCase()==='m'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.target.tagName!=='SELECT'){if(!e.repeat)toggleSound();return} // works on any screen, the help screen included; not while a splitter's list has focus, where M is type-ahead
- if(modalKind){if((e.key==='Escape'||e.key==='`')&&(modalKind==='help'||modalKind==='dev'||modalKind==='quests'||modalKind==='wake'||modalKind==='log'||modalKind==='map'))closeModal();return}
+ if(e.key.toLowerCase()==='m'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)){if(!e.repeat)toggleSound();return} // works on any screen, the help screen included; not while a splitter's list has focus, where M is type-ahead
+ if(modalKind){if(e.key==='Escape'&&(modalKind==='run'||modalKind==='records')){modalKind==='run'?showModal(...nrFrom):showModal('run');return}
+  if((e.key==='Escape'||e.key==='`')&&(modalKind==='help'||modalKind==='dev'||modalKind==='quests'||modalKind==='wake'||modalKind==='log'||modalKind==='map'))closeModal();return}
  if(e.key==='`'&&running){showModal('dev');return}
  const k=e.key.toLowerCase();keys[k]=true;
  const hi=KEYS.indexOf(e.key);if(hi>=0){selectBuild(HOTBAR[hi]);e.preventDefault();return}
@@ -1585,13 +1723,13 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{keys={};mouse.down=false});
-function selectBuild(t){if(!unlockedB(t))return toast(`${BUILD[t].n} is locked — complete Phase ${BUILD[t].tier}.`,'bad');if(build.type===t){cancelBuild();return}build.type=t;endFight();closePanel();if(SET.hotCat!==catOf(t)){setSetting('hotCat',catOf(t));applyCat()}updateHotbar()}
+function selectBuild(t){if(!unlockedB(t))return toast(`${BUILD[t].n} is locked — complete Phase ${BUILD[t].tier}.`,'bad');if(build.type===t){cancelBuild();return}build.type=t;endFight();stopGather();closePanel();if(SET.hotCat!==catOf(t)){setSetting('hotCat',catOf(t));applyCat()}updateHotbar()}
 function cancelBuild(){build.type=null;build.lastBelt=null;updateHotbar()}
 function togglePause(){if(S.speed===0)setSpeed(lastSpeed||1);else{lastSpeed=S.speed;setSpeed(0)}}
 function setSpeed(s){S.speed=s;for(const b of document.querySelectorAll('#speed button'))b.classList.toggle('on',+b.dataset.s===s)}
 $('speed').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const s=+b.dataset.s;if(s>0)lastSpeed=s;setSpeed(s)}});
 $('a-drink').onclick=()=>running&&drink();$('a-batt').onclick=()=>running&&useBattery();$('a-sift').onclick=()=>running&&enqueueHand('sift',1);$('a-med').onclick=()=>running&&useMedkit();
-$('btn-quests').onclick=()=>openBook();$('btn-save').onclick=()=>save(false);$('btn-help').onclick=()=>showModal('help');
+$('gchip').onclick=()=>stopGather();$('btn-quests').onclick=()=>openBook();$('btn-save').onclick=()=>save(false);$('btn-help').onclick=()=>showModal('help');
 
 // ================= UI: TOASTS / FLOATS / TIPS =================
 function toast(msg,kind){const d=document.createElement('div');d.className='toast '+(kind||'');d.textContent=msg;const box=$('toasts');box.appendChild(d);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>d.remove(),3800)}
@@ -1664,7 +1802,7 @@ function updateHotbar(){
  else bh.classList.add('hidden');
 }
 $('buildhint').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(a==='rot')build.dir=(build.dir+1)%4;else if(a==='x')cancelBuild()});
-$('btn-side').onclick=()=>$('app').classList.toggle('side-open');$('btn-side-x').onclick=()=>$('app').classList.remove('side-open');
+$('btn-side').onclick=()=>{stopGather();$('app').classList.toggle('side-open')};$('btn-side-x').onclick=()=>$('app').classList.remove('side-open');
 
 // ================= QUESTS =================
 // S.quests: id → 1 done (reward waiting) or 2 claimed. A quest opens once everything in its needs is done or claimed.
@@ -1799,7 +1937,7 @@ function updateInv(){
 
 // ================= UI: MACHINE PANEL =================
 const mp=$('mpanel');
-function openPanel(b){panelB=b;renderPanel();mp.classList.remove('hidden')}
+function openPanel(b){stopGather();panelB=b;renderPanel();mp.classList.remove('hidden')}
 function closePanel(){panelB=null;mp.classList.add('hidden')}
 function renderPanel(){
  const b=panelB;if(!b)return;const d=BUILD[b.type];
@@ -1846,7 +1984,7 @@ function updatePanel(){
 
 // ================= HUD =================
 function updateUI(){
- const M=S.M;
+ const M=S.M,gc=$('gchip'),gt=gather.keep?'⛏ '+gName(gather.x,gather.y)+' · Stop':'';gc.classList.toggle('hidden',!gt);if(gt&&gc.textContent!==gt)gc.textContent=gt;
  $('v-thirst').textContent=Math.ceil(M.thirst)+'%';$('b-thirst').style.width=M.thirst+'%';
  $('m-thirst').classList.toggle('warn',M.thirst<25);
  $('v-core').textContent=M.core.toFixed(1)+' °C';$('b-core').style.left=clamp((M.core-29)/15,0,1)*100+'%';
@@ -2035,12 +2173,13 @@ let staleSave=false;
 function goStale(){staleSave=true;showModal('newer')}
 function useSave(json){if(newer(json)){goStale();return false}if(saveMeta(json).over)return false;S=JSON.parse(json);afterLoad();setSpeed(S.speed||1);return true}
 // Another tab or device finished this run: this copy ends the same way, won or lost.
-function endHere(m,where){closePanel();if(m.won){S.won=true;showModal('won',`This run was won ${where}.`)}else{S.lives=0;S.dead=true;showModal('dead',`This run ended ${where}.`)}}
+function endHere(m,where,json){closePanel();let s=null;try{s=JSON.parse(json)}catch(e){}
+ if(m.won){S.won=true;showModal('won',`This run was won ${where}.`,s)}else{S.lives=0;S.dead=true;showModal('dead',`This run ended ${where}.`,s)}}
 function save(silent){
  if(staleSave){if(!silent)showModal('newer');return}
  if(newer(localJSON())){goStale();return}
  const at=S.savedAt=Date.now(),json=JSON.stringify(S);let ok=true;
- if(!S.dead&&!S.won&&replaces(localJSON(),json)){endHere(saveMeta(localJSON()),'in another tab');return} // another tab of this browser saved this run's end
+ if(!S.dead&&!S.won&&replaces(localJSON(),json)){endHere(saveMeta(localJSON()),'in another tab',localJSON());return} // another tab of this browser saved this run's end
  try{localStorage.setItem(SAVE_KEY,json)}catch(e){ok=false}
  window.webkit?.messageHandlers?.save?.postMessage(json); // the iOS app keeps a copy, even if this browser storage failed
  cloudPush(json,at).then(c=>{if(silent||c==='conflict'||c==='stale')return;
@@ -2066,8 +2205,8 @@ function conflict(r){
  if(newer(r.save)||newer(localJSON())){goStale();return}
  const m=saveMeta(r.save);
  if(m.over){ // a finished run in the account: if it's this one, this copy ends too; another run's is replaced without asking
-  if(m.seed!==S.seed){if(!S.dead&&!S.won){cloudRev=r.rev;save(true)}} // a run that's over stays out of the account
-  else if(!S.dead&&!S.won){try{localStorage.setItem(SAVE_KEY,r.save)}catch(e){}cloudRev=r.rev;cloudSent=r.save;endHere(m,'on another device')}
+  if(!sameRun(m,S)){if(!S.dead&&!S.won){cloudRev=r.rev;save(true)}} // a run that's over stays out of the account
+  else if(!S.dead&&!S.won){try{localStorage.setItem(SAVE_KEY,r.save)}catch(e){}cloudRev=r.rev;cloudSent=r.save;endHere(m,'on another device',r.save)}
   return}
  if(S.dead||S.won||modalKind==='cloud')return;cloudNewer=r;showModal('cloud')}
 // 'ok' the cloud has it, 'conflict' asked instead, 'stale' a newer version saved there, 'fail' unreachable, null no cloud here.
@@ -2091,8 +2230,8 @@ document.addEventListener('visibilitychange',()=>{
  if(cloudSave&&modalKind==='intro')showModal('intro');
 }catch(e){}})();
 const CONTROLS=`<h2>Controls</h2><div class="keys touch-only">
-<span><b>Tap</b></span><span>Walk there. Tap a machine or belt to open it: recipes, load, take, rotate, deconstruct (refund in proportion to health)</span>
-<span><b>Hold</b></span><span>Salvage hull, scoop dust, chip ore, harvest scrub. Out of reach, you walk over first.</span>
+<span><b>Tap</b></span><span>Walk there. Tap hull, ore, ice, scrub, a pod or a crate to gather it until it runs out or you tap Stop; double-tap sand to keep scooping dust. Tap a machine or belt to open it: recipes, load, take, rotate, deconstruct (refund in proportion to health)</span>
+<span><b>Hold</b></span><span>Gather only while you hold. Out of reach, you walk over first.</span>
 <span><b>Tap a creature</b></span><span>Attack it: the Scrap Pistol if you carry one and Rounds, otherwise your suit's cutter up close</span>
 <span><b>Drag · pinch</b></span><span>Look around · zoom. Walking brings the view back to you.</span>
 <span><b>Hotbar</b></span><span>Pick a category above the hotbar, then a building, then tap the map; slide before lifting to adjust. Drag to lay belts or walls. Rotate and Cancel sit above the hotbar; two fingers pan while building.</span>
@@ -2100,7 +2239,7 @@ const CONTROLS=`<h2>Controls</h2><div class="keys touch-only">
 <span><b>❚❚ 1× 2× 4×</b></span><span>Pause and game speed</span></div>
 <div class="keys mouse-only">
 <span><kbd>WASD</kbd> / arrows</span><span>Walk · middle-drag to look around · mouse wheel zooms</span>
-<span><kbd>LMB</kbd></span><span>Click to walk there or open a machine · hold to salvage hull, scoop dust, chip ore, harvest scrub (out of reach, you walk over first)</span>
+<span><kbd>LMB</kbd></span><span>Click to walk there or open a machine · click hull, ore, ice, scrub, a pod or a crate to gather it until it runs out, double-click sand to keep scooping dust · hold to gather only while held (out of reach, you walk over first)</span>
 <span><kbd>LMB</kbd> a creature</span><span>Attack it: the Scrap Pistol if you carry one and Rounds, otherwise your suit's cutter up close</span>
 <span><kbd>1</kbd>–<kbd>=</kbd></span><span>Pick a building from the hotbar · <kbd>R</kbd> rotate · drag to lay conveyors or walls</span>
 <span><kbd>RMB</kbd> / <kbd>X</kbd></span><span>Cancel build · deconstruct (refund in proportion to health)</span>
@@ -2108,10 +2247,61 @@ const CONTROLS=`<h2>Controls</h2><div class="keys touch-only">
 <span><kbd>Space</kbd> <kbd>T</kbd></span><span>Pause · cycle speed 1×/2×/4×</span>
 <span><kbd>\`</kbd></span><span>Balance panel: phase costs, jump to any phase, test tools</span></div>
 <p style="color:var(--mut)">You gather within ${BAL.walk.gatherReach} tiles, and build or use machines within ${BAL.walk.buildReach}. A Charging Pad charges your suit while you stand within ${BAL.walk.padRange}.</p>`;
-function showModal(kind,msg){
+// The New run screen (docs/specs/2026-12-13-runs-and-scoring-design.md). nr: the run being set up. nrFrom: the screen
+// Back returns to, as showModal's arguments; Back never resumes the placeholder game built behind the intro.
+let nr=null,nrFrom=['intro'];
+const num=v=>v.toLocaleString('en-US');
+function openNewRun(from){nrFrom=from;nr={seed:randomRun().seed,d:SET.run.d,m:SET.run.m,daily:null};showModal('run')}
+function nrSync(typed){ // show nr; typed: the code box holds what was typed, so its text stays
+ const dl=!!nr.daily,box=$('nr-code');
+ if(!typed){box.value=encodeCode(nr);box.classList.remove('bad')}
+ for(const b of $('nr-diff').children){b.classList.toggle('on',b.dataset.d===nr.d);b.disabled=dl}
+ for(const l of $('nr-mods').children){const on=nr.m.includes(l.dataset.m);l.classList.toggle('on',on);l.firstChild.checked=on;l.firstChild.disabled=dl}
+ $('nr-mods').classList.toggle('locked',dl);$('nr-dd').textContent=RUNMODS[nr.d].d+'.';
+ const msg=$('nr-msg');msg.className='nr-msg';msg.textContent=dl?`Today's map (${nr.daily}): ${runName(nr)}. Its settings are fixed, so everyone plays the same run.`:'';
+ $('nr-pct').textContent='Score ×'+runPct(nr)/100;$('nr-go').disabled=false}
+function nrWire(){
+ nrSync();
+ $('nr-code').oninput=e=>{const r=parseCode(e.target.value),msg=$('nr-msg');
+  if(!r){e.target.classList.add('bad');msg.className='nr-msg bad';msg.textContent='Code not recognised';$('nr-go').disabled=true;return}
+  const t=dailyRun(dayKey(new Date()));r.daily=encodeCode(r)===encodeCode(t)?t.daily:null;nr=r;e.target.classList.remove('bad');nrSync(true)};
+ $('nr-code').onblur=()=>{if(parseCode($('nr-code').value))nrSync()}; // tidy what was typed into a code
+ $('nr-roll').onclick=()=>{if(nr.daily)Object.assign(nr,SET.run,{daily:null});nr.seed=randomRun().seed;nrSync()};
+ $('nr-day').onclick=()=>{nr=dailyRun(dayKey(new Date()));nrSync()};
+ $('nr-diff').onclick=e=>{const b=e.target.closest('button');if(b&&!nr.daily){nr.d=b.dataset.d;nrSync()}};
+ $('nr-mods').onchange=e=>{const l=e.target.closest('label');if(!l||nr.daily)return;const m=l.dataset.m,on=e.target.checked;nr.m=[...MODS].filter(c=>c===m?on:nr.m.includes(c)).join('');nrSync()};
+ $('nr-go').onclick=()=>{if(!nr.daily)setSetting('run',{d:nr.d,m:nr.m});newGame(nr);setSpeed(1);closeModal()};
+ $('nr-rec').onclick=()=>showModal('records');$('nr-back').onclick=()=>showModal(...nrFrom);
+}
+function shareText(s){const sc=scoreRun(s);return `Dustfall · ${s.run?encodeCode(s.run):'earlier map'} · ${s.won?'Escaped':'Signal lost'} day ${sc.day} · ${num(sc.total)} · playdustfall.github.io`}
+async function shareRun(s){ // the share sheet, else the clipboard, else a box to copy from by hand
+ const t=shareText(s),box=$('sharebox');
+ if(navigator.share)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(t);box.innerHTML='<p class="nr-msg">Copied to the clipboard.</p>';return}catch(e){}
+ box.innerHTML='<textarea class="sharebox" readonly rows="2"></textarea>';const ta=box.firstChild;ta.value=t;ta.focus();ta.select()}
+function endHTML(kind,msg,s){ // the end of a run: the score, its breakdown, your bests on this device
+ const sc=scoreRun(s),R=loadRecords(),r=s.run,code=r?encodeCode(r):'',d=r?r.d:'N',news=s===S?S.news||[]:[],D=(R.diff||{})[d]||{};
+ const cb=code&&(R.codes||[]).find(e=>e[0]===code),db=r&&r.daily&&R.daily?R.daily[r.daily]:null;
+ const bests=[cb&&'this code '+num(cb[1]),D.best!=null&&RUNMODS[d].n+' '+num(D.best),R.best&&'overall '+num(R.best.score),db!=null&&"today's map "+num(db)].filter(Boolean);
+ return (kind==='won'?`<h1>Rescue inbound</h1>${msg?`<p>${esc(msg)}</p>`:''}<p>The beacon's quantum pulse punches through the dust storms. Hours later a dropship's landing lights sweep across your factory — the only lights for a thousand kilometres.</p>`
+  :`<h1>Signal lost</h1><p>${esc(msg)}</p>`)
+ +`<div class="score">${num(sc.total)}${news.length?'<small>New best!</small>':''}</div>
+<table class="brk">${sc.lines.map(([t,v])=>`<tr><td>${esc(t)}</td><td>${v<0?'−':'+'}${num(Math.abs(v))}</td></tr>`).join('')}<tr><td>${esc(runName(r||{d:'N',m:''}))}</td><td>×${sc.pct/100}</td></tr></table>
+${s.dev?'<p class="nr-msg bad">Not recorded: test tools used.</p>':''}${news.length?`<p class="nr-msg" style="color:var(--good)">${esc(news.join(' · '))}</p>`:''}
+${bests.length?`<p class="nr-msg">Your bests on this device: ${esc(bests.join(' · '))}</p>`:''}
+<p class="nr-msg">Run ${code?esc(code):'from an earlier version (no code)'} · ${Math.floor(s.time/60)} min · day ${sc.day} · ${s.stats.placed} structures built · ${s.stats.crafted} items crafted · ${s.stats.deaths||0} ${s.stats.deaths===1?'death':'deaths'}</p>
+<div class="go"><button class="pri" id="m-share">Share result</button><button id="m-run">New run</button></div><div id="sharebox"></div>`}
+function recordsHTML(){
+ const R=loadRecords(),D=R.diff||{},n=v=>v==null?'—':num(v),today=(R.daily||{})[dayKey(new Date())];
+ return `<h1>Records</h1><p class="nr-msg">Kept on this device.</p><table class="brk">
+<tr><td>Best overall</td><td>${R.best?n(R.best.score)+' · '+esc(R.best.code||'earlier map'):'—'}</td></tr>
+${[...DIFFS].map(d=>`<tr><td>${RUNMODS[d].n}</td><td>best ${n(D[d]&&D[d].best)} · fastest escape ${D[d]&&D[d].fast?'day '+D[d].fast:'—'}</td></tr>`).join('')}
+<tr><td>Today's map</td><td>${n(today)}</td></tr></table>
+${R.codes&&R.codes.length?`<h2>Recent run codes</h2><table class="brk">${R.codes.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${n(v)}</td></tr>`).join('')}</table>`:''}
+<div class="go"><button class="pri" id="rec-back">Back</button></div>`}
+function showModal(kind,msg,src){
  if(staleSave)kind='newer'; // a stale page shows nothing else: Tab to a toolbar button could open another screen and Esc would let play go on
- modalKind=kind;const c=$('modalc');c.className='card '+(kind==='dead'||kind==='wake'?'dead':kind==='won'?'won':'');
- const tm=`${Math.floor(S.time/60)} min ${Math.floor(S.time%60)} s`;
+ stopGather();modalKind=kind;const c=$('modalc');c.className='card '+(kind==='dead'||kind==='wake'?'dead':kind==='won'?'won':'');
  if(kind==='intro')c.innerHTML=`<h1>Dustfall</h1><p style="color:var(--mut)">Crash protocol · survival factory</p>
 <p>Your survey ship broke apart on re-entry and skidded across the dunes of a nameless desert world. Noon bakes the sand at 55 °C; at night it falls to −15 °C. Your suit keeps you alive — for now.</p>
 <h2>Stay alive</h2><ul><li><b>Thirst</b> drains faster in the heat. Drink water canisters with <span class="mouse-only"><kbd>Q</kbd></span><span class="touch-only">the Drink button</span>; make more by melting Ice Shards in a Condenser.</li><li><b>Suit power</b> regulates your <b>core temperature</b>. If it hits zero your body drifts toward the outside air. Recharge by standing near a Charging Pad, or with a Battery Cell (<span class="mouse-only"><kbd>E</kbd></span><span class="touch-only">the Battery button</span>).</li></ul>
@@ -2120,18 +2310,29 @@ function showModal(kind,msg){
 <div class="go">${hasSave()?'<button class="pri" id="m-load">Continue saved game</button><button id="m-new">New game</button>':'<button class="pri" id="m-new">Begin survival</button>'}</div>`;
  else if(kind==='newer')c.innerHTML=`<h1>Newer version saved</h1><p>This game was saved by a newer version of Dustfall. Reload the page to get it.</p><div class="go"><button class="pri" id="m-reload">Reload</button></div>`;
  else if(kind==='cloud')c.innerHTML=`<h1>Another saved game</h1><p>Your Claude account holds a different game, saved ${ago(cloudNewer.savedAt)}. Saving this one would replace it.</p><div class="go"><button class="pri" id="m-cl">Load that game</button><button id="m-ck">Keep this one</button></div>`;
- else if(kind==='help')c.innerHTML=`<h1>Field manual</h1><p>Machines output through the <b style="color:var(--acc)">yellow arrow</b>. Belts pointing into a machine feed it from any side. Anything pushed into the Hub lands in your inventory. All machines share one power grid: if demand exceeds supply, everything slows.</p><div class="go"><button id="m-snd">Sound: ${SET.sound?'on':'off'}</button><button id="m-mm">Minimap: ${SET.minimap?'on':'off'}</button>${canHaptic()?`<button id="m-hap">Haptics: ${SET.haptics?'on':'off'}</button>`:''}</div>${CONTROLS}<div class="go"><button class="pri" id="m-close">Back to the dunes</button><button id="m-dev">Balance panel</button></div>`;
+ else if(kind==='help')c.innerHTML=`<h1>Field manual</h1><p>Machines output through the <b style="color:var(--acc)">yellow arrow</b>. Belts pointing into a machine feed it from any side. Anything pushed into the Hub lands in your inventory. All machines share one power grid: if demand exceeds supply, everything slows.</p><p style="color:var(--mut)">This run: ${S.run?esc(runName(S.run))+' · code '+esc(encodeCode(S.run)):'Normal · from an earlier version, no code'}</p><div class="go"><button id="m-snd">Sound: ${SET.sound?'on':'off'}</button><button id="m-mm">Minimap: ${SET.minimap?'on':'off'}</button>${canHaptic()?`<button id="m-hap">Haptics: ${SET.haptics?'on':'off'}</button>`:''}</div>${CONTROLS}<div class="go"><button class="pri" id="m-close">Back to the dunes</button><button id="m-dev">Balance panel</button></div>`;
  else if(kind==='log')c.innerHTML=`<div class="term"><h1>MERIDIAN DEEP · ${esc(logView.head)}</h1>${logView.ns.map(n=>`<h2>Log ${n} · ${esc(LOGS[n-1].title)}</h2><p>${esc(LOGS[n-1].text)}</p>`).join('')}</div><div class="go"><button class="pri" id="m-close">Close</button></div>`;
  else if(kind==='map')c.innerHTML=`<h1>Map</h1><canvas id="bigmap"></canvas><p class="mlegend"><span><i style="background:#fff"></i>You</span><span><i style="background:#ffb347"></i>Your buildings</span><span><i style="background:#ff3c28"></i>Escape pods</span><span><i style="background:#ffe066"></i>Packs</span><span><i class="dia"></i>Marked outposts</span></p><div class="go"><button id="m-close">Close (Esc)</button></div>`;
  else if(kind==='dev')c.innerHTML=devHTML();
  else if(kind==='quests')c.innerHTML=bookHTML();
  else if(kind==='wake')c.innerHTML=`<h1>You died</h1><p>${esc(msg)}</p><p><b style="color:#ff8a7a">♥ ${S.lives}</b> ${S.lives===1?'life':'lives'} left.</p><div class="go"><button class="pri" id="m-wake">Wake up</button></div>`;
- else if(kind==='dead')c.innerHTML=`<h1>Signal lost</h1><p>${esc(msg)}</p><p style="color:var(--mut)">Survived ${tm} · reached ${PHASES[S.phase].n} · ${S.stats.placed} structures built.</p><div class="go"><button class="pri" id="m-new">Crash again</button></div>`;
- else if(kind==='won')c.innerHTML=`<h1>Rescue inbound</h1>${msg?`<p>${esc(msg)}</p>`:''}<p>The beacon's quantum pulse punches through the dust storms. Hours later a dropship's landing lights sweep across your factory — the only lights for a thousand kilometres.</p><p style="color:var(--mut)">Escaped in ${tm} · ${S.stats.placed} structures built · ${S.stats.crafted} items crafted.</p><div class="go"><button class="pri" id="m-new">Crash on a new world</button></div>`;
+ else if(kind==='dead'||kind==='won')c.innerHTML=endHTML(kind,msg,src||S);
+ else if(kind==='run')c.innerHTML=`<h1>New run</h1>
+<div class="nr-code"><input id="nr-code" aria-label="Run code" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><button id="nr-roll" title="Roll a new map" aria-label="Roll a new map">↻</button><button id="nr-day">Today's map</button></div>
+<p class="nr-msg" id="nr-msg"></p>
+<h2>Difficulty</h2><div class="seg" id="nr-diff">${[...DIFFS].map(d=>`<button data-d="${d}">${RUNMODS[d].n}<small>×${RUNMODS[d].score/100}</small></button>`).join('')}</div>
+<p class="nr-msg" id="nr-dd"></p>
+<h2>Modifiers</h2><div class="mods" id="nr-mods">${[...MODS].map(m=>`<label data-m="${m}"><input type="checkbox"><span><b>${RUNMODS[m].n}</b><small>${RUNMODS[m].d} · +${RUNMODS[m].score}%</small></span></label>`).join('')}</div>
+<p class="nr-msg" id="nr-pct" style="font-weight:700;color:var(--acc)"></p>
+<div class="go"><button class="pri" id="nr-go">Begin survival</button><button id="nr-rec">Records</button><button id="nr-back">Back</button></div>`;
+ else if(kind==='records')c.innerHTML=recordsHTML();
  $('modal').classList.remove('hidden');running=false;
  if(kind==='map'){mmDirty=true;drawMap($('bigmap'),meAt())}
  const n=$('m-new'),l=$('m-load'),cl=$('m-close');
- if(n)n.onclick=()=>{newGame();setSpeed(1);closeModal()};
+ if(n)n.onclick=()=>openNewRun(['intro']);
+ if(kind==='run')nrWire();
+ if(kind==='records')$('rec-back').onclick=()=>showModal('run');
+ if(kind==='dead'||kind==='won'){const s=src||S;$('m-share').onclick=()=>shareRun(s);$('m-run').onclick=()=>openNewRun([kind,msg,src])}
  if(l)l.onclick=()=>{if(load())closeModal()};
  if(cl)cl.onclick=closeModal;
  const sd=$('m-snd');if(sd)sd.onclick=toggleSound;
@@ -2155,8 +2356,9 @@ function closeModal(){if(modalKind==='wake')sfx('wake');const m=modalKind==='log
 // (wind, a night drone, a factory hum) follows the game from the frame loop. Browsers only start audio from a gesture they
 // count: pointerup, touchend, click or a key (a touch pointerdown doesn't), so each of those resumes it whenever it isn't
 // running. That also brings it back after iOS suspends it in the background.
-const SET=(()=>{const d={sound:true,haptics:true,minimap:true,menuTab:'items',folds:{},hotCat:'belts'};let s=d;try{s=Object.assign(d,JSON.parse(localStorage.getItem('dustfall_settings')))}catch(e){}
- if(!s.folds||typeof s.folds!=='object')s.folds={};if(s.menuTab!=='craft')s.menuTab='items';if(!CATS.some(c=>c.c===s.hotCat))s.hotCat='belts';return s})();
+const SET=(()=>{const d={sound:true,haptics:true,minimap:true,menuTab:'items',folds:{},hotCat:'belts',run:{d:'N',m:''}};let s=d;try{s=Object.assign(d,JSON.parse(localStorage.getItem('dustfall_settings')))}catch(e){}
+ if(!s.folds||typeof s.folds!=='object')s.folds={};if(s.menuTab!=='craft')s.menuTab='items';if(!CATS.some(c=>c.c===s.hotCat))s.hotCat='belts';
+ if(!s.run||!DIFFS.includes(s.run.d)||s.run.d.length!==1||typeof s.run.m!=='string'||[...s.run.m].some(c=>!MODS.includes(c)))s.run={d:'N',m:''};return s})();
 function setSetting(k,v){SET[k]=v;try{localStorage.setItem('dustfall_settings',JSON.stringify(SET))}catch(e){}}
 function toggleSound(){setSetting('sound',!SET.sound);if(SET.sound)audioUnlock();toast(SET.sound?'Sound on.':'Sound off.');if(modalKind==='help')showModal('help')}
 // Each note: [wave or 'noise', start Hz, end Hz, seconds, volume, delay]. gap: the shortest time between two plays of one sound.
