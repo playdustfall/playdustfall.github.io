@@ -1571,6 +1571,12 @@ function setRecipe(b,rid){
  if(b.crafting&&RECIPES[b.recipe])for(const k in RECIPES[b.recipe].in)addInv(k,RECIPES[b.recipe].in[k]);
  b.crafting=false;b.prog=0;b.recipe=rid;renderPanel();
 }
+// L: hand-load the machine under the mouse (within build reach), else the one whose panel is open.
+function quickLoad(){
+ const loadable=x=>x&&(BUILD[x.type].recipes||x.type==='burner'),m=mouse.in?at(mouse.tx,mouse.ty):null,b=loadable(m)?m:panelB;
+ if(!loadable(b))return toast('Point at a machine to load it.','bad');
+ if(b===m&&!inReach(b.x,b.y,BAL.walk.buildReach))return toast('Too far to load. Walk closer.','bad');
+ loadInputs(b)}
 function loadInputs(b){
  let moved=0;const d=BUILD[b.type];
  if(d.recipes&&!b.recipe){const rid=d.recipes.find(r=>unlockedR(r)&&afford(RECIPES[r].in));if(rid){b.recipe=rid;renderPanel()}}
@@ -1709,10 +1715,10 @@ addEventListener('keydown',e=>{
   if((e.key==='Escape'||e.key==='`')&&(modalKind==='help'||modalKind==='dev'||modalKind==='quests'||modalKind==='wake'||modalKind==='log'||modalKind==='map'))closeModal();return}
  if(e.key==='`'&&running){showModal('dev');return}
  const k=e.key.toLowerCase();keys[k]=true;
- const hi=KEYS.indexOf(e.key);if(hi>=0){selectBuild(HOTBAR[hi]);e.preventDefault();return}
+ const hi=KEYS.indexOf(e.key);if(hi>=0){const t=tabMode()?tabSlots()[hi]?.dataset.t:HOTBAR[hi];if(t)selectBuild(t);e.preventDefault();return}
  if(!running)return;
  switch(k){
-  case 'q':drink();break;case 'e':useBattery();break;case 'f':enqueueHand('sift',1);break;case 'h':useMedkit();break;
+  case 'q':drink();break;case 'e':useBattery();break;case 'l':quickLoad();break;case 'f':enqueueHand('sift',1);break;case 'h':useMedkit();break;
   case 'r':if(build.type)build.dir=(build.dir+1)%4;else{const b=at(mouse.tx,mouse.ty)||panelB;if(b&&b.type!=='hub'&&inReach(b.x,b.y,BAL.walk.buildReach)){b.dir=(b.dir+1)%4}}break;
   case 'n':showModal('map');break;
   case 'x':case 'delete':if(mouse.in)deconstruct(at(mouse.tx,mouse.ty));break;
@@ -1783,15 +1789,21 @@ function renderHotbar(){
  HOTBAR.filter(t=>!BUILD[t].bp||unlockedB(t)).forEach(t=>{const i=HOTBAR.indexOf(t),s=document.createElement('div');s.className='slot'+(unlockedB(t)?'':' locked');s.dataset.t=t;
   const c=document.createElement('canvas');c.width=80;c.height=80;const g=c.getContext('2d');g.scale(80/36,80/36);g.translate(2,4);drawB(g,t,0,0,0,null,0);
   s.innerHTML=`<span class="k">${KEYS[i]||''}</span>`;s.appendChild(c);
-  s.onclick=()=>running&&selectBuild(t);s.onmousemove=e=>showTip(buildTipHTML(t)+`<div class="m r">${KEYS[i]?'Hotkey '+KEYS[i]:'No hotkey'} · R rotates · right-click cancels</div>`,e.clientX,e.clientY);s.onmouseleave=hideTip;
+  s.onclick=()=>running&&selectBuild(t);s.onmousemove=e=>showTip(buildTipHTML(t)+`<div class="m r">${slotKey(t)?'Hotkey '+slotKey(t):'No hotkey'} · R rotates · right-click cancels</div>`,e.clientX,e.clientY);s.onmouseleave=hideTip;
   hb.appendChild(s)});
  $('hcats').innerHTML=CATS.map(C=>`<button data-c="${C.c}">${C.n}</button>`).join('');
  applyCat();updateHotbar();
 }
 // The phone hotbar's category (docs/specs/2026-12-11-menu-and-hotbar-design.md). A tab whose buildings are all locked is dimmed.
 function applyCat(){const c=SET.hotCat;
- for(const s of document.querySelectorAll('#hotbar .slot'))s.classList.toggle('off',catOf(s.dataset.t)!==c);
+ for(const s of document.querySelectorAll('#hotbar .slot'))s.classList.toggle('off',catOf(s.dataset.t)!==c);relabel();
  for(const b of document.querySelectorAll('#hcats button')){b.classList.toggle('on',b.dataset.c===c);b.classList.toggle('dim',CATS.find(C=>C.c===b.dataset.c).b.every(t=>!unlockedB(t)))}}
+// With the phone tabs showing, slots are numbered 1–6 within the open tab and the number keys pick from it; the full bar keeps its 1–= keys.
+const tabMode=()=>getComputedStyle($('hcats')).display!=='none';
+const tabSlots=()=>[...document.querySelectorAll('#hotbar .slot:not(.off)')];
+function slotKey(t){if(!tabMode())return KEYS[HOTBAR.indexOf(t)]||'';const n=tabSlots().findIndex(s=>s.dataset.t===t);return n>=0&&n<9?String(n+1):''}
+function relabel(){for(const s of document.querySelectorAll('#hotbar .slot'))s.querySelector('.k').textContent=slotKey(s.dataset.t)}
+addEventListener('resize',relabel); // turning a phone or narrowing a window switches between the two
 $('hcats').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){setSetting('hotCat',b.dataset.c);applyCat()}});
 function updateHotbar(){
  for(const s of document.querySelectorAll('.slot')){const t=s.dataset.t;s.classList.toggle('sel',build.type===t);s.classList.toggle('cant',unlockedB(t)&&!afford(BUILD[t].cost))}
@@ -1954,7 +1966,7 @@ ${b.open?'':`<div class="pd" style="margin-top:6px">Draws ${d.power} MW for ${BA
  else if(b.type==='charger'||b.type==='solar'||b.type==='beacon'||b.type==='wall'||b.type==='turret')h+='';
  else if(!isBelt(b))h+=`<div class="cols"><div><div class="sub">${b.type==='crate'?'Contents':'Input'}</div><div id="mp-in"></div></div><div><div class="sub">${b.type==='burner'?'Fuel':'Output'}</div><div id="mp-out"></div></div></div>`;
  h+='<div class="pbtns">';
- if(d.recipes||b.type==='burner')h+='<button data-a="load">Load inputs</button>';
+ if(d.recipes||b.type==='burner')h+='<button data-a="load">Load inputs (L)</button>';
  if(OUTPUTS.has(b.type))h+='<button data-a="take">Take all</button>';
  if(b.type!=='hub'&&b.type!=='wall'&&b.type!=='turret')h+='<button data-a="rot">Rotate (R)</button>';
  if(b.type!=='hub')h+='<button data-a="del" class="danger">Deconstruct</button>';
@@ -2241,9 +2253,10 @@ const CONTROLS=`<h2>Controls</h2><div class="keys touch-only">
 <span><kbd>WASD</kbd> / arrows</span><span>Walk · middle-drag to look around · mouse wheel zooms</span>
 <span><kbd>LMB</kbd></span><span>Click to walk there or open a machine · click hull, ore, ice, scrub, a pod or a crate to gather it until it runs out, double-click sand to keep scooping dust · hold to gather only while held (out of reach, you walk over first)</span>
 <span><kbd>LMB</kbd> a creature</span><span>Attack it: the Scrap Pistol if you carry one and Rounds, otherwise your suit's cutter up close</span>
-<span><kbd>1</kbd>–<kbd>=</kbd></span><span>Pick a building from the hotbar · <kbd>R</kbd> rotate · drag to lay conveyors or walls</span>
+<span><kbd>1</kbd>–<kbd>=</kbd></span><span>Pick a building from the hotbar (with category tabs showing, the open tab's slots are 1–6) · <kbd>R</kbd> rotate · drag to lay conveyors or walls</span>
 <span><kbd>RMB</kbd> / <kbd>X</kbd></span><span>Cancel build · deconstruct (refund in proportion to health)</span>
 <span><kbd>Q</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>H</kbd></span><span>Drink water · swap battery · hand-sift dust · use a Medkit</span>
+<span><kbd>L</kbd></span><span>Load the machine under the mouse, or the open panel's, with its inputs from your pack</span>
 <span><kbd>Space</kbd> <kbd>T</kbd></span><span>Pause · cycle speed 1×/2×/4×</span>
 <span><kbd>\`</kbd></span><span>Balance panel: phase costs, jump to any phase, test tools</span></div>
 <p style="color:var(--mut)">You gather within ${BAL.walk.gatherReach} tiles, and build or use machines within ${BAL.walk.buildReach}. A Charging Pad charges your suit while you stand within ${BAL.walk.padRange}.</p>`;
