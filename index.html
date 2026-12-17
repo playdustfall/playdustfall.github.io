@@ -140,6 +140,7 @@ claude-share{--claude-color:var(--txt);--claude-background:#33261d;--claude-radi
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cols .ln{font-size:12px;display:flex;justify-content:space-between;gap:4px}
 .pbtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.frow{display:flex;align-items:center;gap:4px;font-size:12px;margin:3px 0}.frow .it{flex:1;min-width:0}.frow b{margin-right:4px}#mp-in .ln{display:flex;justify-content:space-between;gap:4px}
 .danger{border-color:#7a2f2a}.danger:hover{border-color:var(--bad)!important}
 #tip{position:fixed;z-index:20;pointer-events:none;max-width:300px;background:#120c09f5;border:1px solid #6a5140;border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 8px 24px #000b}
 #tip h4{margin:0 0 3px;font:700 13px "Chakra Petch",sans-serif;color:var(--acc)}
@@ -238,7 +239,7 @@ button.tipbox{display:block;width:100%;text-align:left}
  #btn-quests .ql{display:none}#btn-quests .qi{display:inline}
 }
 @media(max-height:500px){#hcats{display:none}.slot.off{display:flex}#actions{bottom:calc(68px + var(--sab))}#buildhint{bottom:calc(118px + var(--sab))}#gchip{bottom:calc(118px + var(--sab))}#mpanel{max-height:calc(100% - 128px - var(--sab))}}
-@media(pointer:coarse){button{min-height:40px}.srow select{font-size:16px;min-height:40px}.speed button{min-width:40px}body.touch #actions b{display:none}}
+@media(pointer:coarse){button{min-height:40px}.srow select{font-size:16px;min-height:40px}.speed button{min-width:40px}#mpanel [data-a="keep"]{min-width:40px}body.touch #actions b{display:none}}
 @media(prefers-reduced-motion:reduce){#side{transition:none}.qn.ready{animation:none}}
 </style>
 </head>
@@ -306,6 +307,8 @@ const BAL={
  targetMinutes:[6,12,15,10],    // how long you want each phase to take (panel compares against this)
  minerTime:2.5,                 // seconds per item from an Auto-Miner
  beltSpeed:1.8,                 // tiles per second
+ outletRange:2,outletKeep:20,   // Hub Outlet: works within this many tiles of the Hub; the 'keep at least' it starts with
+ tunnelGap:4,                   // Belt Tunnel: the most tiles between its two ends
  burnerMW:20,biomassSeconds:10, // burner output and how long one Biomass lasts at full load
  solarMW:12,
  bank:{mj:1800,mw:20},          // Battery Bank: stores this many MJ, charges or supplies up to this many MW
@@ -350,7 +353,7 @@ const BAL={
  dayLength:360                  // seconds for a full day/night cycle
 };
 const BAL0=JSON.parse(JSON.stringify(BAL)); // the untouched numbers: applyRun starts every run from these
-const TILE=32,STEP=0.05,DAY=BAL.dayLength,BELT_SPEED=BAL.beltSpeed,GAP=0.34,REGROW=75,SAVE_KEY='dustfall_save_v1',SAVE_V=7;
+const TILE=32,STEP=0.05,DAY=BAL.dayLength,BELT_SPEED=BAL.beltSpeed,GAP=0.34,REGROW=75,SAVE_KEY='dustfall_save_v1',SAVE_V=8;
 let W=60,H=40; // the map's size, set per game by setMapSize: 90×60 for new games, 60×40 for saves from before
 const DX=[1,0,-1,0],DY=[0,1,0,-1];
 const T_SAND=0,T_ROCK=1,T_HULL=2,T_IRON=3,T_COPPER=4,T_SILICA=5,T_ICE=6,T_PLANT=7,T_DEBRIS=8,T_SCORCH=9,T_TITANIUM=10,T_WRECK=11,T_RUIN=12,T_FLOOR=13,T_LOOT=14,T_TERM=15,T_BURROW=16;
@@ -404,7 +407,9 @@ const BUILD={
  smelter:{n:'Smelter',cost:{scrap:20,iron_ore:5},tier:0,power:6,recipes:['iron_ingot','copper_ingot','recycle','glass','titanium_ingot'],desc:'Refines ore into ingots and silica into glass. Auto-selects a recipe from the first item it receives.'},
  charger:{n:'Suit Charging Pad',cost:{scrap:10,copper_ore:4},tier:0,power:8,desc:'Recharges your Suit Power while you stand within '+BAL.walk.padRange+' tiles and the grid has power. Essential for surviving the night.'},
  splitter:{n:'Smart Splitter',cost:{iron_ingot:4,copper_ingot:2},tier:1,desc:'Items enter from behind and leave left, front or right. Set each side to Any, one item, Overflow or Off: an item goes to a side set to it, otherwise to an Any side, and Overflow takes what nothing else can.'},
- crate:{n:'Storage Crate',cost:{scrap:8},tier:0,desc:'Holds 300 items. If a belt is in front of its arrow, items flow out onto it.'},
+ tunnel:{n:'Belt Tunnel',cost:{iron_ingot:3,copper_ingot:1},tier:1,desc:'Carries a belt line under anything: belts, machines, walls, rock. Place two facing the same way with up to 4 tiles between them; the back one is the entrance, the front one the exit.'},
+ outlet:{n:'Hub Outlet',cost:{iron_ingot:4,copper_ingot:2},tier:1,desc:'Starts a belt line from your inventory. Pick an item and an amount to keep: within 2 tiles of the Hub, it sends that item onto the tile in front while you hold more than that amount.'},
+ crate:{n:'Storage Crate',cost:{scrap:8},tier:0,desc:'Holds 300 items. Fill it from belts, or from your pack in its panel. If a belt is in front of its arrow, items flow out onto it.'},
  wall:{n:'Dust Wall',cost:{dust:8},tier:0,desc:'Packed regolith. Blocks creatures, and you. They go around a wall when that is shorter and chew through when it is not. Drag to lay a line.'},
  miner:{n:'Auto-Miner',cost:{iron_ingot:10,scrap:10},tier:1,power:6,desc:`On an ore node: extracts that ore. On open sand: digs Regolith Dust. 1 item every ${BAL.minerTime} s.`},
  assembler:{n:'Assembler',cost:{iron_ingot:12,copper_ingot:6},tier:1,power:10,recipes:['iron_plate','copper_wire','battery','circuit','frame','solar_cell','quantum','pistol','rounds','titanium_plate','gear_motor','drill','armor','liner','medkit'],desc:'Combines parts into components. Choose a recipe after placing.'},
@@ -423,7 +428,7 @@ const BUILD={
  grower:{n:'Crystal Grower',cost:{titanium_plate:4,glass:4,circuit:2},bp:'grower',power:12,recipes:['grow_crystal'],desc:'Grows a Xeno Crystal from Regolith Dust and a Circuit Board.'},
  hub:{n:'Crash Pod Hub',tier:99,desc:'The surviving core of your ship. Anything belted or pushed into it goes straight to your inventory. Escape program parts are submitted here.'}
 };
-const HOTBAR=['conveyor','burner','condenser','smelter','charger','crate','wall','miner','assembler','sifter','splitter','turret','solar','bank','planter','clonepod','beacon','survey','deepdrill','medstation','reclaimer','grower']; // blueprints show once found
+const HOTBAR=['conveyor','burner','condenser','smelter','charger','crate','wall','miner','assembler','sifter','splitter','turret','solar','bank','planter','clonepod','beacon','survey','deepdrill','medstation','reclaimer','grower','tunnel','outlet']; // blueprints show once found
 const KEYS=['1','2','3','4','5','6','7','8','9','0','-','='];
 // The ≡ menu's Items and Craft groups, in order (docs/specs/2026-12-11-menu-and-hotbar-design.md). Every item is in one group.
 const IGROUPS=[
@@ -435,7 +440,7 @@ const IGROUPS=[
 const ONCE=new Set(['pistol','drill','armor','liner']); // gear that does nothing twice: its recipe hides while you carry or queue one
 // The phone hotbar's categories. Each lists its buildings in HOTBAR order; every HOTBAR building is in one.
 const CATS=[
- {c:'belts',n:'Belts',b:['conveyor','crate','splitter']},
+ {c:'belts',n:'Belts',b:['conveyor','crate','splitter','tunnel','outlet']},
  {c:'power',n:'Power',b:['burner','charger','solar','bank']},
  {c:'gather',n:'Gather',b:['miner','sifter','planter','deepdrill','reclaimer']},
  {c:'make',n:'Make',b:['condenser','smelter','assembler','grower']},
@@ -549,7 +554,7 @@ const isOpp=(a,b)=>(a+2)%4===b;
 function saveVer(json){try{return JSON.parse(json).v||1}catch(e){return 1}}
 const newer=json=>!!json&&saveVer(json)>SAVE_V;
 // Belts and splitters: walked over, never chewed, give no sight, carry items.
-const isBelt=b=>!!b&&(b.type==='conveyor'||b.type==='splitter');
+const isBelt=b=>!!b&&(b.type==='conveyor'||b.type==='splitter'||b.type==='outlet'||b.type==='tunnel');
 
 // ================= STATE =================
 let S=null,grid=[],terrC=null,tctx=null,plantIdx=[],wreckIdx=[];
@@ -767,6 +772,16 @@ function drawB(g,type,px,py,dir,b,tm){
    if(v==='overflow'){g.beginPath();g.moveTo(mx-3,my+1);g.lineTo(mx+1,my-3);g.moveTo(mx-1,my+3);g.lineTo(mx+3,my-1);g.stroke()}});
   g.restore();return;
  }
+ if(type==='tunnel'){drawB(g,'conveyor',px,py,dir,b,tm);const ex=b&&b.pair<0&&tunnelMate(b);
+  g.save();g.translate(cx,cy);g.rotate(dir*Math.PI/2+(ex?Math.PI:0));g.fillStyle='#565c66';rr(g,-6,-14,22,28,5);g.fill();
+  g.fillStyle='#0d0f12';g.beginPath();g.ellipse(-6,0,5,10,0,0,7);g.fill();
+  if(b&&!tunnelMate(b)){g.strokeStyle='rgba(255,179,71,.95)';g.lineWidth=2;g.stroke()} // unpaired: outlined in the warning colour
+  g.restore();return;
+ }
+ if(type==='outlet'){drawB(g,'conveyor',px,py,dir,b,tm); // a belt with a Hub-grey hopper at its back
+  g.save();g.translate(cx,cy);g.rotate(dir*Math.PI/2);g.fillStyle='#4b5563';g.strokeStyle='rgba(255,179,71,.9)';g.lineWidth=1.5;
+  g.beginPath();g.moveTo(-16,-13);g.lineTo(-5,-7);g.lineTo(-5,7);g.lineTo(-16,13);g.closePath();g.fill();g.stroke();g.restore();return;
+ }
  if(type==='conveyor'){
   g.save();g.translate(cx,cy);g.rotate(dir*Math.PI/2);
   g.fillStyle='#22252b';g.fillRect(-16,-12,32,24);g.fillStyle='#565c66';g.fillRect(-16,-14,32,3);g.fillRect(-16,11,32,3);
@@ -981,6 +996,8 @@ function makeB(type,x,y,dir){
  const d=BUILD[type];if(d.recipes&&d.recipes.length===1)b.recipe=d.recipes[0];
  if(type==='miner'){const t=S.terr[y*W+x];b.res=NODE_ITEM[t]||'dust'}
  if(type==='splitter')splitInit(b);
+ if(type==='outlet'){b.item=null;b.keep=BAL.outletKeep}
+ if(type==='tunnel'){b.pair=0;b.under=[]}
  S.buildings.push(b);grid[y*W+x]=b;sightDirty=true;return b;
 }
 const at=(x,y)=>x>=0&&y>=0&&x<W&&y<H?grid[y*W+x]:null;
@@ -1372,21 +1389,26 @@ function accepts(b,id){
  const r=RECIPES[b.recipe];if(!r.in[id])return false;
  return (b.inB[id]||0)<capFor(r,id);
 }
-function insert(b,id){if(isBelt(b))return false;if(!accepts(b,id))return false;if(b.type==='hub'){addInv(id,1);S.stats.hub++;return true}b.inB[id]=(b.inB[id]||0)+1;return true}
+function insert(b,id,o){if(isBelt(b))return false;if(!accepts(b,id))return false;if(b.type==='hub'){addInv(id,1);if(!o)S.stats.hub++;return true} // o: a Hub Outlet sent it, so it isn't a new delivery
+b.inB[id]=(b.inB[id]||0)+1;if(o&&b.type==='crate')markIn(b,id,1);return true}
+// A crate counts how many of each item came from your pack (hand fill or an outlet), so it passes them on marked.
+function markIn(b,id,k){(b.mk||(b.mk={}))[id]=(b.mk[id]||0)+k}
+// Put up to n of item id from your pack into crate b (n=Infinity for All), up to the crate's 300. Returns how many went in.
+function fillCrate(b,id,n){const k=Math.max(0,Math.min(n,inv(id),300-total(b.inB)));if(k){addInv(id,-k);b.inB[id]=(b.inB[id]||0)+k;markIn(b,id,k)}return k}
 function beltTailFree(t){const a=t.items;return a.length<3&&(a.length===0||a[a.length-1].p>=GAP)}
 // Item id moving in direction d onto belt piece t: a belt takes it unless it points straight back, a splitter only from behind.
-function beltTake(t,d,id){if((t.type==='splitter'?t.dir!==d:isOpp(t.dir,d))||!beltTailFree(t))return false;t.items.push({id,p:0});return true}
+function beltTake(t,d,id,o){if(t.type==='outlet'||t.type==='tunnel'&&t.pair<0&&tunnelMate(t)||(t.type==='splitter'?t.dir!==d:isOpp(t.dir,d))||!beltTailFree(t))return false;t.items.push(o?{id,p:0,o}:{id,p:0});return true} // an outlet takes nothing from belts
 // Hand item id, moving in direction d, to whatever is on tile t. True if it took it.
-function give(t,d,id){return !!t&&(isBelt(t)?beltTake(t,d,id):insert(t,id))}
+function give(t,d,id,o){return !!t&&(isBelt(t)?beltTake(t,d,id,o):insert(t,id,o))}
 function splitInit(b){b.out=['any','any','any'];b.rr={any:0,over:0}}
 const splitDir=(b,i)=>(b.dir+3+i)%4; // side i: 0 left, 1 front, 2 right
 const splitName=v=>v==='any'?'Any':v==='overflow'?'Overflow':v==='off'?'Off':ITEMS[v].n;
 // Where the item at a splitter's edge goes: a side set to it, else an Any side, then Overflow. Each set item, Any and Overflow
 // take turns on their own, in b.rr keyed by item id, 'any' and 'over' (no item has those ids).
 // Tries each side with a real give and stops at the first taker, never asking first: accepts() picks an empty machine's recipe.
-function splitRoute(b,id){
+function splitRoute(b,id,mk){ // mk: the outlet mark, passed on
  const o=b.out,set=[0,1,2].filter(i=>o[i]===id),main=set.length?set:[0,1,2].filter(i=>o[i]==='any'),over=[0,1,2].filter(i=>o[i]==='overflow');
- const go=(r,sides)=>{for(let n=1;n<=3;n++){const i=((b.rr[r]||0)+n)%3,d=splitDir(b,i);if(sides.includes(i)&&give(at(b.x+DX[d],b.y+DY[d]),d,id)){b.rr[r]=i;return true}}return false};
+ const go=(r,sides)=>{for(let n=1;n<=3;n++){const i=((b.rr[r]||0)+n)%3,d=splitDir(b,i);if(sides.includes(i)&&give(at(b.x+DX[d],b.y+DY[d]),d,id,mk)){b.rr[r]=i;return true}}return false};
  if(go(set.length?id:'any',main)||go('over',over)){b.st='Sorting';return true}
  b.st=main.length||over.length?`Waiting: ${ITEMS[id].n} output blocked`:`Waiting: nothing takes ${ITEMS[id].n}`;return false;
 }
@@ -1394,13 +1416,47 @@ function pushOut(b){
  const src=b.type==='crate'?b.inB:b.outB;const ks=Object.keys(src).filter(k=>src[k]>0);if(!ks.length)return;
  const t=at(b.x+DX[b.dir],b.y+DY[b.dir]);if(!t)return;
  b.rr=((b.rr||0)+1)%ks.length;const id=ks[b.rr];
- if(give(t,b.dir,id)){src[id]--;if(src[id]<=0)delete src[id]}
+ const m=b.mk&&b.mk[id]>0;if(give(t,b.dir,id,m?1:0)){src[id]--;if(m)b.mk[id]--;if(src[id]<=0)delete src[id]}
 }
 function beltSlide(b,dt){const a=b.items;for(let i=0;i<a.length;i++){const lim=i===0?1:a[i-1].p-GAP;a[i].p=Math.max(a[i].p,Math.min(a[i].p+BELT_SPEED*dt,lim))}}
+// Belt Tunnels pair up. b.pair is the partner's signed distance along b's facing: + ahead (b is the entrance), − behind (the exit),
+// 0 unpaired. Partners are found with at(), and a stored pair counts only if the partner is there, faces the same way and points back.
+const tunnelAt=(b,n)=>{const t=at(b.x+DX[b.dir]*n,b.y+DY[b.dir]*n);return t&&t.type==='tunnel'&&t.dir===b.dir?t:null};
+function tunnelMate(b){const t=b.pair?tunnelAt(b,b.pair):null;return t&&t.pair===-b.pair?t:null}
+// Nearest unpaired tunnel in line, 1 to tunnelGap+1 tiles away, ahead before behind at the same distance.
+function pairTunnel(b){if(tunnelMate(b))return;b.pair=0;
+ for(let n=1;n<=BAL.tunnelGap+1;n++)for(const m of [n,-n]){const t=tunnelAt(b,m);if(t&&!tunnelMate(t)){b.pair=m;t.pair=-m;return}}}
+// Breaks b's pair and returns the old partner (or null). Whatever is underground goes back to your pack, whichever end is touched.
+// The caller re-pairs the partner once b has moved or gone, so it can't pair straight back with b.
+function unpairTunnel(b){const t=tunnelMate(b);if(!t){for(const u of b.under)addInv(u.id,1);b.under=[];b.pair=0;return null}const e=b.pair>0?b:t;
+ for(const u of e.under)addInv(u.id,1);e.under=[];b.pair=t.pair=0;return t}
+// Turns any building. A tunnel leaves its pair, turns, and looks again, and so does its old partner. The same facing does nothing.
+function turnB(b,dir){if(b.dir===dir)return;if(b.type!=='tunnel'){b.dir=dir;return}const t=unpairTunnel(b);b.dir=dir;pairTunnel(b);if(t)pairTunnel(t)}
+// An entrance drops items at its front edge into its underground list, each timed to cross the tiles between the ends at belt
+// speed, and lifts the oldest onto its exit once it's across and the exit has room. True unless b is a working exit.
+function tunnelStep(b,dt){const x=tunnelMate(b);
+ if(!x){b.st='No exit: place another Belt Tunnel facing the same way, up to 4 tiles ahead';return true}
+ if(b.pair<0){b.st='Exit';return false}
+ const u=b.under,a=b.items;b.st='Entrance';for(const i of u)i.t=Math.max(0,i.t-dt);
+ if(u.length&&u[0].t<=0&&beltTailFree(x)){const i=u.shift();x.items.push(i.o?{id:i.id,p:0,o:i.o}:{id:i.id,p:0})}
+ if(a.length&&a[0].p>=1&&u.length<3*b.pair){const i=a.shift(),t=(b.pair-1)/BELT_SPEED;u.push(i.o?{id:i.id,t,o:i.o}:{id:i.id,t})}
+ return true;
+}
+// A Hub Outlet takes one of its item from your inventory onto itself whenever its tail has room. It runs before the slide, so
+// it fills each gap as soon as it opens, as a belt behind would.
+function outletPull(b){
+ const h=S.hub,hb=at(h.x,h.y),id=b.item;
+ const why=!id?'Pick an item to send':Math.abs(b.x-h.x)>BAL.outletRange||Math.abs(b.y-h.y)>BAL.outletRange?'Too far from the Hub'
+  :hb&&hb.off?'Hub offline':inv(id)<=b.keep?`Holding: keeping ${b.keep} ${ITEMS[id].n}`:'';
+ b.st=why||`Sending ${ITEMS[id].n}`;
+ if(!why&&beltTailFree(b)){addInv(id,-1);b.items.push({id,p:0,o:1})}
+}
 function tickBelt(b,dt){
+ if(b.type==='outlet')outletPull(b);
  beltSlide(b,dt);const a=b.items,sp=b.type==='splitter';
+ if(b.type==='tunnel'&&tunnelStep(b,dt))return; // an exit hands off like a belt
  if(!a.length||a[0].p<1){if(sp)b.st=a.length?'Sorting':'Idle';return}
- if(sp?splitRoute(b,a[0].id):give(at(b.x+DX[b.dir],b.y+DY[b.dir]),b.dir,a[0].id))a.shift();
+ if(sp?splitRoute(b,a[0].id,a[0].o):give(at(b.x+DX[b.dir],b.y+DY[b.dir]),b.dir,a[0].id,a[0].o))a.shift();
 }
 // ================= SIMULATION =================
 const envTemp=()=>20+35*sun();
@@ -1615,10 +1671,10 @@ function cancelHand(){for(const rid of S.handQ)for(const k in RECIPES[rid].in)ad
 function canPlace(type,x,y){
  if(x<0||y<0||x>=W||y>=H)return false;const k=y*W+x,t=S.terr[k],ex=grid[k];
  if(!S.seen[k]||!inReach(x,y,BAL.walk.buildReach))return false;
- if(ex)return type==='splitter'&&ex.type==='conveyor'?'swap':isBelt(ex)&&ex.type===type?'rotate':false;
+ if(ex)return (type==='splitter'||type==='tunnel')&&ex.type==='conveyor'?'swap':isBelt(ex)&&ex.type===type?'rotate':false;
  if(packAt(x,y))return false;
  if(type==='beacon'&&S.buildings.some(b=>b.type==='beacon'))return false;
- if(type==='miner'||type==='conveyor'||type==='splitter')return isOpen(t)||isNode(t);
+ if(type==='miner'||type==='conveyor'||type==='splitter'||type==='outlet'||type==='tunnel')return isOpen(t)||isNode(t);
  return isOpen(t);
 }
 // Why canPlace says no: for the toast, and the label by the building ghost.
@@ -1633,12 +1689,12 @@ function placeWhy(type,x,y){
 function tryPlace(type,x,y,dir,quiet){
  const c=canPlace(type,x,y);
  if(!c){if(!quiet)toast(placeWhy(type,x,y),'bad');return null}
- if(c==='rotate'){grid[y*W+x].dir=dir;placeSound();return grid[y*W+x]}
+ if(c==='rotate'){turnB(grid[y*W+x],dir);placeSound();return grid[y*W+x]}
  const cost=BUILD[type].cost;if(!afford(cost)){if(!quiet)toast('Need: '+missing(cost),'bad');return null}
  if(c==='swap'){ // a splitter into a running belt: same tile, direction and items, so the line keeps flowing
   const b=grid[y*W+x];pay(cost);for(const k in BUILD.conveyor.cost)addInv(k,BUILD.conveyor.cost[k]);
-  b.type='splitter';b.paid={...cost};splitInit(b);b.st='Idle';S.stats.placed++;sideFeedWarn(b);if(panelB===b)renderPanel();placeSound();return b}
- pay(cost);const b=makeB(type,x,y,dir);b.paid={...cost};S.stats.placed++;placeSound();if(type==='survey'){circle(x+.5,y+.5,BAL.ruins.survey.explore,k=>S.seen[k]=1);fogDirty=true}if(type==='splitter')sideFeedWarn(b); // paid: what it cost, so a later cost change can't change its refund
+  b.type=type;b.paid={...cost};b.st='Idle';S.stats.placed++;if(type==='splitter'){splitInit(b);sideFeedWarn(b)}else{b.pair=0;b.under=[];pairTunnel(b)}if(panelB===b)renderPanel();placeSound();return b}
+ pay(cost);const b=makeB(type,x,y,dir);b.paid={...cost};S.stats.placed++;placeSound();if(type==='survey'){circle(x+.5,y+.5,BAL.ruins.survey.explore,k=>S.seen[k]=1);fogDirty=true}if(type==='splitter')sideFeedWarn(b);if(type==='tunnel')pairTunnel(b); // paid: what it cost, so a later cost change can't change its refund
  if(type==='beacon')toast(`Escape Beacon erected! Keep ${BAL.beacon.power} MW flowing for ${BAL.beacon.chargeTime} s.`,'good');
  return b;
 }
@@ -1651,7 +1707,8 @@ function deconstruct(b){
  for(const k in cost)addInv(k,k==='crystal'||k==='pod_core'?cost[k]:Math.floor(cost[k]*f));
  for(const k in b.inB)addInv(k,b.inB[k]);for(const k in b.outB)addInv(k,b.outB[k]);for(const i of b.items)addInv(i.id,1);
  if(b.crafting&&RECIPES[b.recipe])for(const k in RECIPES[b.recipe].in)addInv(k,RECIPES[b.recipe].in[k]);
- S.buildings=S.buildings.filter(o=>o!==b);grid[b.y*W+b.x]=null;sightDirty=true;if(panelB===b)closePanel();
+ const mate=b.type==='tunnel'?unpairTunnel(b):null; // its underground items come back too
+ S.buildings=S.buildings.filter(o=>o!==b);grid[b.y*W+b.x]=null;if(mate)pairTunnel(mate);sightDirty=true;if(panelB===b)closePanel();
  floatTxt('Deconstructed','#ffcf5a',b.x,b.y);sfx('remove');
 }
 function setRecipe(b,rid){
@@ -1673,7 +1730,7 @@ function loadInputs(b){
  else return toast('Pick a recipe first.','bad');
  toast(moved?`Loaded ${moved} item${moved>1?'s':''}.`:'Nothing to load — inventory lacks the inputs or the machine is full.',moved?'good':'bad');
 }
-function takeAll(b){const src=b.type==='crate'?b.inB:b.outB;let n=0;for(const k in src){addInv(k,src[k]);n+=src[k]}if(b.type==='crate')b.inB={};else b.outB={};toast(n?`Took ${n} item${n>1?'s':''}.`:'Nothing to take.')}
+function takeAll(b){const src=b.type==='crate'?b.inB:b.outB;let n=0;for(const k in src){addInv(k,src[k]);n+=src[k]}if(b.type==='crate'){b.inB={};delete b.mk}else b.outB={};toast(n?`Took ${n} item${n>1?'s':''}.`:'Nothing to take.')}
 function submitParts(){
  const P=PHASES[S.phase];if(!P.req)return;let n=0;
  if(S.buildings.some(b=>b.type==='hub'&&b.off))return toast('The Hub is offline: repair it first.','bad');
@@ -1728,10 +1785,10 @@ const zoomOnMe=z1=>{const m=meAt();zoomAt(z1,(m.x*TILE-cam.x)*cam.z,(m.y*TILE-ca
 // The pointer moved onto a new tile while held: lay buildings along the path, stop gathering, or keep deconstructing.
 function moveTo(tx,ty){
  if(tx===mouse.tx&&ty===mouse.ty)return;const px=mouse.tx,py=mouse.ty;mouse.tx=tx;mouse.ty=ty;
- if(mouse.down&&build.type&&build.type!=='splitter'&&running){
+ if(mouse.down&&build.type&&build.type!=='splitter'&&build.type!=='outlet'&&build.type!=='tunnel'&&running){
   let cx=px,cy=py,guard=0;
   while((cx!==tx||cy!==ty)&&guard++<80){const nx=cx!==tx?cx+Math.sign(tx-cx):cx,ny=cx!==tx?cy:cy+Math.sign(ty-cy);
-   if(build.type==='conveyor'){const d=nx>cx?0:nx<cx?2:ny>cy?1:3;build.dir=d;if(build.lastBelt&&build.lastBelt.x===cx&&build.lastBelt.y===cy)build.lastBelt.dir=d}
+   if(build.type==='conveyor'){const d=nx>cx?0:nx<cx?2:ny>cy?1:3;build.dir=d;if(build.lastBelt&&build.lastBelt.type==='conveyor'&&build.lastBelt.x===cx&&build.lastBelt.y===cy)build.lastBelt.dir=d}
    const b=tryPlace(build.type,nx,ny,build.dir,true);build.lastBelt=b;cx=nx;cy=ny}
  }
  if(mouse.down&&!build.type&&gather.active&&!gather.keep){gather.active=false}
@@ -1807,7 +1864,7 @@ addEventListener('keydown',e=>{
  if(!running)return;
  switch(k){
   case 'q':drink();break;case 'e':useBattery();break;case 'l':quickLoad();break;case 'f':enqueueHand('sift',1);break;case 'h':useMedkit();break;
-  case 'r':if(build.type)build.dir=(build.dir+1)%4;else{const b=at(mouse.tx,mouse.ty)||panelB;if(b&&b.type!=='hub'&&inReach(b.x,b.y,BAL.walk.buildReach)){b.dir=(b.dir+1)%4}}break;
+  case 'r':if(build.type)build.dir=(build.dir+1)%4;else{const b=at(mouse.tx,mouse.ty)||panelB;if(b&&b.type!=='hub'&&inReach(b.x,b.y,BAL.walk.buildReach)){turnB(b,(b.dir+1)%4)}}break;
   case 'n':showModal('map');break;
   case 'x':case 'delete':if(mouse.in)deconstruct(at(mouse.tx,mouse.ty));break;
   case 'escape':if(build.type)cancelBuild();else closePanel();break;
@@ -2049,27 +2106,35 @@ ${b.open?'':`<div class="pd" style="margin-top:6px">Draws ${d.power} MW for ${BA
  let h=`<div class="ph"><span>${d.n}${mkName(b)}</span><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="pd">${d.desc}</div>`;
  if(b.type==='splitter')h+='<div class="sub">Outputs</div>'+['Left','Front','Right'].map((n,i)=>`<label class="srow">${n}<select data-s="${i}">`
   +['any','overflow','off',...Object.keys(ITEMS)].map(v=>`<option value="${v}"${b.out[i]===v?' selected':''}>${splitName(v)}</option>`).join('')+'</select></label>').join('')+'<div class="pst" id="mp-st"></div>';
+ else if(b.type==='tunnel')h+='<div class="pst" id="mp-st"></div>';
+ else if(b.type==='outlet')h+='<label class="srow">Item<select data-o="item">'+['',...Object.keys(ITEMS).filter(k=>!ONCE.has(k))].map(v=>`<option value="${v}"${(b.item||'')===v?' selected':''}>${v?ITEMS[v].n:'None'}</option>`).join('')+'</select></label>'
+  +'<div class="srow">Keep at least<span><button data-a="keep" data-d="-10" aria-label="Keep 10 fewer">−</button> <b id="mp-keep"></b> <button data-a="keep" data-d="10" aria-label="Keep 10 more">+</button></span></div><div class="pst" id="mp-st"></div>';
  else if(b.type!=='conveyor')h+=`<div class="pst" id="mp-st"></div>${b.type==='hub'||b.type==='wall'?'':'<div class="bar"><i id="mp-pg"></i></div>'}<div class="pd" id="mp-hp" style="margin-top:6px"></div><div id="mp-rep"></div>${UPGRADABLE.includes(b.type)?'<div id="mp-up"></div>':''}`;
  if(d.power)h+=`<div class="pd" style="margin-top:6px">Uses ${d.power*mkOf(b).power} MW</div>`;
  if(d.recipes&&d.recipes.length>1)h+='<div class="sub">Recipe</div><div class="rlist">'+d.recipes.filter(unlockedR).map(r=>`<button class="rbtn ${b.recipe===r?'on':''}" data-a="recipe" data-r="${r}">${recipeHTML(r)}</button>`).join('')+'</div>';
  else if(d.recipes)h+=`<div class="sub">Recipe</div><div>${recipeHTML(d.recipes[0])}</div>`;
  if(b.type==='hub')h+=`<div class="sub">Escape program</div><div>${PHASES[S.phase].n}. Use the panel on the right to submit parts.</div>`;
  else if(b.type==='charger'||b.type==='solar'||b.type==='beacon'||b.type==='wall'||b.type==='turret'||b.type==='bank')h+='';
- else if(!isBelt(b))h+=`<div class="cols"><div><div class="sub">${b.type==='crate'?'Contents':'Input'}</div><div id="mp-in"></div></div><div><div class="sub">${b.type==='burner'?'Fuel':'Output'}</div><div id="mp-out"></div></div></div>`;
+ else if(!isBelt(b)&&b.type!=='crate')h+=`<div class="cols"><div><div class="sub">${b.type==='crate'?'Contents':'Input'}</div><div id="mp-in"></div></div><div><div class="sub">${b.type==='burner'?'Fuel':'Output'}</div><div id="mp-out"></div></div></div>`;
  h+='<div class="pbtns">';
  if(d.recipes||b.type==='burner')h+='<button data-a="load">Load inputs (L)</button>';
  if(OUTPUTS.has(b.type))h+='<button data-a="take">Take all</button>';
  if(b.type!=='hub'&&b.type!=='wall'&&b.type!=='turret')h+='<button data-a="rot">Rotate (R)</button>';
  if(b.type!=='hub')h+='<button data-a="del" class="danger">Deconstruct</button>';
- h+='</div>';mp.innerHTML=h;updatePanel();
+ h+='</div>';if(b.type==='crate')h+='<div class="sub">Put in from your pack</div><div id="mp-fill"></div><div class="sub">Contents</div><div id="mp-in"></div>';
+ // a crate's lists go below its buttons, contents last: a list that grows never pushes a button down or moves a row under your finger
+ mp.innerHTML=h;updatePanel();
 }
-mp.addEventListener('change',e=>{const t=e.target.closest('[data-s]');if(t&&panelB&&panelB.out)panelB.out[+t.dataset.s]=t.value});
+mp.addEventListener('change',e=>{const t=e.target.closest('[data-s]');if(t&&panelB&&panelB.out)panelB.out[+t.dataset.s]=t.value;
+ if(e.target.dataset.o&&panelB&&panelB.type==='outlet'){panelB.item=e.target.value||null;updatePanel()}});
 mp.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||!panelB)return;const b=panelB;
- switch(t.dataset.a){case 'close':closePanel();break;case 'recipe':setRecipe(b,t.dataset.r);break;case 'load':loadInputs(b);break;case 'take':takeAll(b);break;case 'rot':b.dir=(b.dir+1)%4;break;case 'del':deconstruct(b);break;case 'repair':repair(b);break;case 'upgrade':upgrade(b);break;case 'vault':b.pwr=b.pwr?0:1;renderPanel();break}});
+ switch(t.dataset.a){case 'close':closePanel();break;case 'recipe':setRecipe(b,t.dataset.r);break;case 'load':loadInputs(b);break;case 'take':takeAll(b);break;case 'keep':b.keep=Math.max(0,b.keep+ +t.dataset.d);updatePanel();break;
+  case 'fill':{const id=t.closest('.frow').dataset.k,ask=+t.dataset.n||Infinity,had=inv(id),n=fillCrate(b,id,ask);
+   toast(!n?'Crate full.':n<Math.min(had,ask)?`Crate full: put in ${n} ${ITEMS[id].n}.`:`Put in ${n} ${ITEMS[id].n}.`,n?'':'bad');updatePanel();break}case 'rot':turnB(b,(b.dir+1)%4);break;case 'del':deconstruct(b);break;case 'repair':repair(b);break;case 'upgrade':upgrade(b);break;case 'vault':b.pwr=b.pwr?0:1;renderPanel();break}});
 function updatePanel(){
  const b=panelB;if(!b)return;if(!S.buildings.includes(b)||!inReach(b.x,b.y,BAL.walk.buildReach)){closePanel();return} // walked out of reach
  const st=$('mp-st'),pg=$('mp-pg');
- if(st){st.textContent=(b.st||'')+(b.type==='clonepod'?` · Shell ${Math.floor(b.prog*100)}% · Lives ${S.lives}/${BAL.lives.max}`:b.type==='bank'?` · ${Math.round(b.charge*BAL.bank.mj).toLocaleString('en-US')} / ${BAL.bank.mj.toLocaleString('en-US')} MJ`:'');st.style.color=/No power|Low|Out of|full|Waiting|No recipe|Stand within|Offline|Empty/.test(b.st)?'var(--acc)':'var(--good)';
+ if(st){st.textContent=(b.st||'')+(b.type==='crate'?` · ${total(b.inB)} / 300 items`:b.type==='clonepod'?` · Shell ${Math.floor(b.prog*100)}% · Lives ${S.lives}/${BAL.lives.max}`:b.type==='bank'?` · ${Math.round(b.charge*BAL.bank.mj).toLocaleString('en-US')} / ${BAL.bank.mj.toLocaleString('en-US')} MJ`:'');st.style.color=/No power|Low|Out of|full|Waiting|No recipe|Stand within|Offline|offline|Empty|Holding|Too far|Pick an|No exit/.test(b.st)?'var(--acc)':'var(--good)';
   let p=b.prog;if(b.type==='burner')p=b.fuel/BAL.biomassSeconds;if(b.type==='beacon'||b.type==='vault'||b.type==='bank')p=b.charge;if(b.type==='charger')p=S.M.suit/100;if(b.type==='solar')p=(b.gen||0)/BAL.solarMW;
   if(pg)pg.style.cssText=`width:${clamp(p,0,1)*100}%;background:${b.type==='beacon'?'#c68bff':'var(--acc)'}`}
  const ln=o=>Object.keys(o).length?Object.keys(o).map(k=>`<div class="ln">${it(k)}<b>${o[k]}</b></div>`).join(''):'<div class="ln" style="color:var(--mut)">—</div>';
@@ -2082,6 +2147,12 @@ function updatePanel(){
    :`<button data-a="upgrade"${why?' disabled':''}>Upgrade to Mk ${'I'.repeat(n)}: ${listPlain(u.cost)}</button><div class="pd">${u.speed}× speed, ${u.power}× power</div>${why?`<div class="pd" style="color:var(--bad)">${why}</div>`:''}`}}
  const i=$('mp-in'),o=$('mp-out');
  if(i)i.innerHTML=ln(b.inB);
+ const kp=$('mp-keep');if(kp)kp.textContent=b.keep;
+ const f=$('mp-fill'); // a row stays while the panel is open (0 and greyed when you run out), so a button never moves under your finger
+ if(f){const add=IGROUPS.flatMap(G=>G.items).filter(k=>!ONCE.has(k)&&inv(k)>0&&!f.querySelector(`[data-k="${k}"]`));
+  if(add.length){f.querySelector('.empty')?.remove();f.insertAdjacentHTML('beforeend',add.map(k=>`<div class="frow" data-k="${k}">${it(k)}<b></b>${[10,50,'all'].map(n=>`<button data-a="fill" data-n="${n}">${n==='all'?'All':n}</button>`).join('')}</div>`).join(''))}
+  else if(!f.children.length)f.innerHTML='<div class="ln empty" style="color:var(--mut)">Nothing in your pack to put in.</div>';
+  for(const r of f.querySelectorAll('.frow')){const n=inv(r.dataset.k);r.querySelector('b').textContent=n;for(const x of r.querySelectorAll('button'))x.disabled=!n}}
  if(o)o.innerHTML=b.type==='burner'?`<div class="ln">${b.fuel>0?Math.ceil(b.fuel)+'s left':'empty'}</div>`:ln(b.outB);
 }
 
@@ -2247,10 +2318,12 @@ function render(rdt){
  // hover / ghost
  if(mouse.in&&mouse.tx>=0&&mouse.ty>=0&&mouse.tx<W&&mouse.ty<H){const px=mouse.tx*TILE,py=mouse.ty*TILE;
   if(build.type&&running){const ok=canPlace(build.type,mouse.tx,mouse.ty)&&(canPlace(build.type,mouse.tx,mouse.ty)==='rotate'||afford(BUILD[build.type].cost));
-   const under=at(mouse.tx,mouse.ty),gd=build.type==='splitter'&&under&&under.type==='conveyor'?under.dir:build.dir; // a swap keeps the belt's direction
+   const under=at(mouse.tx,mouse.ty),gd=(build.type==='splitter'||build.type==='tunnel')&&under&&under.type==='conveyor'?under.dir:build.dir; // a swap keeps the belt's direction
    ctx.globalAlpha=.65;drawB(ctx,build.type,px,py,gd,null,tm);ctx.globalAlpha=1;
    ctx.strokeStyle=ok?'#5fd68a':'#ff5a4f';ctx.lineWidth=2;ctx.strokeRect(px+1,py+1,TILE-2,TILE-2);
-   if(build.type==='conveyor'||OUTPUTS.has(build.type)){const nx=px+16+DX[build.dir]*26,ny=py+16+DY[build.dir]*26;ctx.fillStyle=ok?'#5fd68a':'#ff5a4f';ctx.beginPath();ctx.arc(nx,ny,3,0,7);ctx.fill()}
+   if(build.type==='tunnel'&&ok)for(let n=1,f=0;n<=BAL.tunnelGap+1&&!f;n++)for(const m of [n,-n]){const t=at(mouse.tx+DX[gd]*m,mouse.ty+DY[gd]*m);
+    if(!f&&t&&t.type==='tunnel'&&t.dir===gd&&!tunnelMate(t)){f=1;ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#5fd68a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+16,py+16);ctx.lineTo(t.x*TILE+16,t.y*TILE+16);ctx.stroke();ctx.restore()}}
+   if(build.type==='conveyor'||build.type==='outlet'||build.type==='tunnel'||OUTPUTS.has(build.type)){const nx=px+16+DX[gd]*26,ny=py+16+DY[gd]*26;ctx.fillStyle=ok?'#5fd68a':'#ff5a4f';ctx.beginPath();ctx.arc(nx,ny,3,0,7);ctx.fill()}
    const why=!S.seen[mouse.ty*W+mouse.tx]?'Unexplored':!inReach(mouse.tx,mouse.ty,BAL.walk.buildReach)?'Too far':!under&&packAt(mouse.tx,mouse.ty)?'Pick up the pack first':'';
    if(why){ctx.font='bold 11px Inter,sans-serif';ctx.textAlign='center';ctx.fillStyle='#000a';ctx.fillText(why,px+17,py-5);ctx.fillStyle='#ff8a80';ctx.fillText(why,px+16,py-6)}}
   else{ctx.strokeStyle='rgba(255,240,210,.6)';ctx.lineWidth=1.5;ctx.strokeRect(px+1,py+1,TILE-2,TILE-2)}}
