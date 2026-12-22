@@ -97,7 +97,14 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .rc{display:inline}
 .rc em{color:var(--mut);font-style:normal;font-size:11px}
 .arrow{color:var(--acc);margin:0 3px}
-#hotbar{position:absolute;left:180px;right:10px;bottom:calc(10px + var(--sab));width:max-content;max-width:calc(100% - 190px);margin:0 auto;overflow-x:auto;display:flex;gap:4px;padding:6px;background:#1b130ee8;border:1px solid var(--ln);border-radius:10px;box-shadow:0 6px 20px #0008}
+#hb{position:absolute;left:180px;right:10px;bottom:calc(10px + var(--sab));width:388px;margin:0 auto;padding:6px;background:#1b130ee8;border:1px solid var(--ln);border-radius:10px;box-shadow:0 6px 20px #0008}
+#hcats{display:flex;gap:4px;margin-bottom:5px}
+#hcats button{flex:1;min-width:0;height:28px;padding:0 2px;font-size:12px;white-space:nowrap}
+#hcats button b{font-size:10px;color:var(--mut)}
+#hcats button.on{background:var(--acc);border-color:var(--acc);font-weight:700}#hcats button.on,#hcats button.on b{color:#1b130e}
+#hcats button.dim:not(.on){opacity:.45}
+#hotbar{display:flex;gap:4px;overflow-x:auto}
+.slot.off{display:none!important}
 .slot{position:relative;flex:none;width:50px;height:56px;border:1px solid #4a3829;border-radius:7px;background:#2a1f18;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .slot canvas{width:40px;height:40px}
 .slot .k{position:absolute;top:1px;left:4px;font-size:10px;color:var(--mut);font-weight:600}
@@ -106,13 +113,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .slot.locked{cursor:not-allowed}
 .slot.locked canvas{opacity:.18;filter:grayscale(1)}
 .slot.locked::after{content:"🔒";position:absolute;font-size:16px}
-#hcats{display:none}
 #actions{position:absolute;left:calc(10px + var(--sal));bottom:calc(10px + var(--sab));display:flex;flex-direction:column;gap:5px}
 #actions button{text-align:left;background:#1b130ee8;min-width:150px;padding:7px 10px}
 #actions button b{color:var(--acc)}
 @media(pointer:coarse){#actions button b{display:none}} /* no keyboard: the key letters only cost room, and four buttons must fit one row */
-#gchip{position:absolute;left:50%;bottom:calc(84px + var(--sab));transform:translateX(-50%);z-index:6;background:#1b130ef0;border:1px solid var(--acc);border-radius:20px;padding:6px 14px;font-weight:700;white-space:nowrap}
-#buildhint{position:absolute;left:50%;bottom:calc(84px + var(--sab));transform:translateX(-50%);background:#1b130ee0;border:1px solid var(--ln);padding:5px 12px;border-radius:20px;font-size:12px;white-space:nowrap;pointer-events:none}
+#gchip{position:absolute;left:50%;bottom:calc(126px + var(--sab));transform:translateX(-50%);z-index:6;background:#1b130ef0;border:1px solid var(--acc);border-radius:20px;padding:6px 14px;font-weight:700;white-space:nowrap}
+#buildhint{position:absolute;left:50%;bottom:calc(126px + var(--sab));transform:translateX(-50%);background:#1b130ee0;border:1px solid var(--ln);padding:5px 12px;border-radius:20px;font-size:12px;width:max-content;max-width:calc(100% - 340px);text-align:center;pointer-events:none}
 #buildhint .m{color:var(--mut)}
 #mp-rep button{margin-top:6px}
 #buildhint button{pointer-events:auto;margin-left:6px;padding:2px 9px;font-size:12px}
@@ -125,11 +131,12 @@ claude-share{--claude-color:var(--txt);--claude-background:#33261d;--claude-radi
 #mm{position:absolute;top:10px;right:calc(10px + var(--sar));width:120px;height:80px;border:1px solid var(--ln);border-radius:4px;background:#000;cursor:pointer;z-index:4;image-rendering:pixelated}
 #bigmap{display:block;width:100%;aspect-ratio:3/2;background:#000;border-radius:4px;image-rendering:pixelated}
 .mlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut)}.mlegend i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}.mlegend .dia{background:#ff8c2a;transform:rotate(45deg)}
+#goal{display:none}
 #toasts{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:5}
 .toast{background:#1b130ef0;border:1px solid var(--ln);border-left:3px solid var(--acc);padding:6px 12px;border-radius:6px;font-size:12.5px;animation:tin .25s ease-out;max-width:460px}
 .toast.bad{border-left-color:var(--bad)}.toast.good{border-left-color:var(--good)}
 @keyframes tin{from{opacity:0;transform:translateY(-6px)}}
-#mpanel{position:absolute;top:10px;left:calc(10px + var(--sal));width:310px;max-height:calc(100% - 100px - var(--sab));overflow-y:auto;background:#1d1511f4;border:1px solid #5a4433;border-radius:10px;padding:12px;box-shadow:0 10px 30px #000a;z-index:4}
+#mpanel{position:absolute;top:10px;left:calc(10px + var(--sal));width:310px;max-height:calc(100% - 136px - var(--sab));overflow-y:auto;background:#1d1511f4;border:1px solid #5a4433;border-radius:10px;padding:12px;box-shadow:0 10px 30px #000a;z-index:4}
 .ph{display:flex;justify-content:space-between;align-items:center;font:700 15px "Chakra Petch",sans-serif;color:var(--acc)}
 #mpanel .ph{position:sticky;top:-12px;z-index:2;margin:-12px -12px 0;padding:12px;background:#1d1511} /* name and ✕ stay in view while a long panel scrolls */
 .ph .x{padding:2px 8px}
@@ -223,25 +230,25 @@ button.tipbox{display:block;width:100%;text-align:left}
  #side{position:fixed;top:0;right:0;bottom:0;width:min(340px,90vw);z-index:25;transform:translateX(105%);transition:transform .2s;box-shadow:-10px 0 30px #000a}
  #app.side-open #side{transform:none}
  #side-close{display:flex;justify-content:flex-end;position:sticky;top:0;z-index:1;padding:calc(8px + var(--sat)) 10px 8px;background:var(--p1);border-bottom:1px solid var(--ln)}
- #hotbar{left:0;right:0;bottom:0;width:auto;max-width:none;margin:0;justify-content:flex-start;overflow-x:auto;border-radius:0;border-width:1px 0 0;padding:6px calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal))}
+ #hb{left:0;right:0;bottom:0;width:auto;border-radius:0;border-width:1px 0 0;padding:4px calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal))}
  .slot{flex:none;width:44px;height:48px}.slot canvas{width:34px;height:34px}
- .slot.off{display:none}
- #hcats{display:flex;position:absolute;left:0;right:0;bottom:calc(61px + var(--sab));gap:4px;padding:4px calc(8px + var(--sar)) 4px calc(8px + var(--sal));background:#1b130ee8;border-top:1px solid var(--ln)}
- #hcats button{flex:1;min-width:0;height:40px;padding:0 2px;font-size:11px}
- #hcats button.on{background:var(--acc);color:#1b130e;border-color:var(--acc);font-weight:700}
- #hcats button.dim:not(.on){opacity:.45}
+ #hcats button{height:40px;font-size:11px}
  #actions{left:calc(8px + var(--sal));right:calc(8px + var(--sar));bottom:calc(116px + var(--sab));flex-direction:row;flex-wrap:wrap;gap:4px}
  #actions button{min-width:0;padding:6px 5px}
  #actions .lg{display:none}#actions .sm{display:inline}
- #buildhint{bottom:calc(166px + var(--sab));max-width:calc(100% - 16px);white-space:normal;text-align:center}
+ #buildhint{bottom:calc(166px + var(--sab));max-width:calc(100% - 16px)}
  #gchip{bottom:calc(166px + var(--sab))}
- #mm{width:96px;height:64px;top:8px}#mpanel:not(.hidden)~#mm{display:none}
+ #mm{width:96px;height:64px;top:8px}#mpanel:not(.hidden)~:is(#mm,#goal){display:none}
+ #goal{display:block;position:absolute;z-index:4;top:8px;left:calc(8px + var(--sal));max-width:min(420px,calc(100% - 122px - var(--sal) - var(--sar)));height:40px;padding:0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font-size:12px;background:#1b130ee8;border-left:3px solid var(--acc)}
+ #goal.ready{border-color:var(--good);color:var(--good);font-weight:700}
+ #toasts{top:56px}
 #mpanel{left:calc(8px + var(--sal));right:calc(8px + var(--sar));top:8px;width:auto;max-height:calc(100% - 176px - var(--sab))}
  .toast{max-width:calc(100vw - 24px)}
  .card{padding:18px}.card h1{font-size:28px}
  #btn-quests .ql{display:none}#btn-quests .qi{display:inline}
 }
-@media(max-height:500px){#hcats{display:none}.slot.off{display:flex}#actions{bottom:calc(68px + var(--sab))}#buildhint{bottom:calc(118px + var(--sab))}#gchip{bottom:calc(118px + var(--sab))}#mpanel{max-height:calc(100% - 128px - var(--sab))}}
+@media(max-width:500px){#toasts{top:76px}} /* a wrapped toast would reach the minimap */
+@media(max-height:500px){#hb{display:flex;gap:8px;padding-top:6px}#hcats{flex:1 0 280px;margin:0;align-items:center}#hotbar{flex:0 1 332px;min-width:0}#actions{bottom:calc(68px + var(--sab))}#buildhint{bottom:calc(118px + var(--sab))}#gchip{bottom:calc(118px + var(--sab))}#mpanel{max-height:calc(100% - 128px - var(--sab))}}
 @media(pointer:coarse){button{min-height:40px}.srow select{font-size:16px;min-height:40px}.speed button{min-width:40px}#mpanel [data-a="keep"]{min-width:40px}body.touch #actions b{display:none}}
 @media(prefers-reduced-motion:reduce){#side{transition:none}.qn.ready{animation:none}}
 </style>
@@ -270,6 +277,7 @@ button.tipbox{display:block;width:100%;text-align:left}
   <canvas id="cv"></canvas>
   <div id="mpanel" class="hidden"></div>
   <canvas id="mm" title="Map (N)" aria-label="Open the map" role="button"></canvas>
+  <button id="goal" class="hidden"></button>
   <button id="gchip" class="hidden"></button>
   <div id="actions">
    <button id="a-drink"><b>Q</b> <span class="lg">Drink water</span><span class="sm">Drink</span> <span id="c-water"></span></button>
@@ -278,8 +286,7 @@ button.tipbox{display:block;width:100%;text-align:left}
    <button id="a-med"><b>H</b> <span class="lg">Use medkit</span><span class="sm">Medkit</span> <span id="c-med"></span></button>
   </div>
   <div id="buildhint" class="hidden"></div>
-  <div id="hcats"></div>
-<div id="hotbar"></div>
+  <div id="hb"><div id="hcats"></div><div id="hotbar"></div></div>
   <div id="toasts"></div>
  </div>
  <div id="side">
@@ -361,7 +368,7 @@ const BAL={
  dayLength:360                  // seconds for a full day/night cycle
 };
 const BAL0=JSON.parse(JSON.stringify(BAL)); // the untouched numbers: applyRun starts every run from these
-const TILE=32,STEP=0.05,DAY=BAL.dayLength,BELT_SPEED=BAL.beltSpeed,GAP=0.34,REGROW=75,SAVE_KEY='dustfall_save_v1',SAVE_V=9;
+const TILE=32,STEP=0.05,DAY=BAL.dayLength,BELT_SPEED=BAL.beltSpeed,GAP=0.34,REGROW=75,SAVE_KEY='dustfall_save_v1',SAVE_V=10;
 let W=60,H=40; // the map's size, set per game by setMapSize: 90×60 for new games, 60×40 for saves from before
 const DX=[1,0,-1,0],DY=[0,1,0,-1];
 const T_SAND=0,T_ROCK=1,T_HULL=2,T_IRON=3,T_COPPER=4,T_SILICA=5,T_ICE=6,T_PLANT=7,T_DEBRIS=8,T_SCORCH=9,T_TITANIUM=10,T_WRECK=11,T_RUIN=12,T_FLOOR=13,T_LOOT=14,T_TERM=15,T_BURROW=16;
@@ -383,6 +390,7 @@ const RECIPES={
  iron_ingot:{n:'Iron Ingot',in:{iron_ore:1},out:{iron_ingot:1},t:2,m:'smelter',hand:true},
  copper_ingot:{n:'Copper Ingot',in:{copper_ore:1},out:{copper_ingot:1},t:2,m:'smelter',hand:true},
  recycle:{n:'Recycled Iron',in:{scrap:2},out:{iron_ingot:1},t:3,m:'smelter',hand:true},
+ scrap_iron:{n:'Scrap from Iron',in:{iron_ingot:1},out:{scrap:2},t:3,m:'assembler',hand:true,tier:1}, // recycle's exact reverse: a loop gains nothing
  glass:{n:'Glass Pane',in:{silica:2},out:{glass:1},t:3,m:'smelter',hand:true},
  iron_plate:{n:'Iron Plate',in:{iron_ingot:2},out:{iron_plate:1},t:3,m:'assembler',hand:true},
  copper_wire:{n:'Copper Wire',in:{copper_ingot:1},out:{copper_wire:2},t:2,m:'assembler',hand:true},
@@ -424,14 +432,14 @@ const BUILD={
  gunturret:{n:'Gun Turret',cost:{iron_plate:8,copper_wire:4},tier:1,desc:`Fires at the nearest creature within ${BAL.mobs.gun.range} tiles: ${BAL.mobs.gun.dmg} damage every ${BAL.mobs.gun.every} s, one Round a shot. Needs no power. Holds ${BAL.mobs.gun.hold} Rounds: belt them in or load them by hand.`},
  repairst:{n:'Repair Station',cost:{iron_plate:6,copper_wire:6},tier:1,power:BAL.repair.mw,desc:`Mends damaged and offline machines within ${BAL.repair.range} tiles, worst first, ${BAL.repair.rate} health a second, for one Iron Ingot per ${BAL.mobs.repairPer} health. Holds ${BAL.repair.hold} Iron Ingots. Walls and gates are left to you.`},
  miner:{n:'Auto-Miner',cost:{iron_ingot:10,scrap:10},tier:1,power:6,desc:`On an ore node: extracts that ore. On open sand: digs Regolith Dust. 1 item every ${BAL.minerTime} s.`},
- assembler:{n:'Assembler',cost:{iron_ingot:12,copper_ingot:6},tier:1,power:10,recipes:['iron_plate','copper_wire','battery','circuit','frame','solar_cell','quantum','pistol','rounds','titanium_plate','gear_motor','drill','armor','liner','medkit'],desc:'Combines parts into components. Choose a recipe after placing.'},
+ assembler:{n:'Assembler',cost:{iron_ingot:12,copper_ingot:6},tier:1,power:10,recipes:['iron_plate','copper_wire','battery','circuit','frame','solar_cell','quantum','pistol','rounds','titanium_plate','gear_motor','drill','armor','liner','medkit','scrap_iron'],desc:'Combines parts into components. Choose a recipe after placing.'},
  sifter:{n:'Auto-Sifter',cost:{iron_ingot:8,scrap:10},tier:1,power:4,recipes:['sift'],desc:'Shakes Regolith Dust into random ore: iron, copper, silica, ice and the odd scrap.'},
  turret:{n:'Arc Turret',cost:{iron_ingot:10,copper_ingot:5},tier:1,power:BAL.mobs.turret.mw,desc:`Zaps the nearest creature within ${BAL.mobs.turret.range} tiles for ${BAL.mobs.turret.dmg} damage every ${BAL.mobs.turret.every} s. Draws power only while it has a target, and lights its whole range.`},
  solar:{n:'Solar Panel',cost:{iron_plate:5,glass:4,copper_wire:6},tier:2,gen:BAL.solarMW,desc:`Up to ${BAL.solarMW} MW in sunlight, nothing at night. No fuel needed.`},
  bank:{n:'Battery Bank',cost:{iron_plate:8,copper_wire:12,circuit:2},tier:2,desc:`Stores spare power and gives it back when the grid needs more than it makes. Holds ${BAL.bank.mj.toLocaleString('en-US')} MJ (10 MW for a whole night) and charges or supplies up to ${BAL.bank.mw} MW.`},
  planter:{n:'Hydro Planter',cost:{iron_plate:6,glass:6},tier:2,power:5,recipes:['grow'],desc:'Grows Biomass from Water and Dust — closes the fuel loop.'},
  clonepod:{n:'Clone Pod',cost:{iron_plate:10,glass:8,circuit:6},tier:2,power:10,recipes:['clone'],desc:'Grows a clone shell from Biomass and Circuit Boards. Each finished shell is a life, up to 5, and you wake beside your newest working pod.'},
- beacon:{n:'Planetary Escape Beacon',cost:BAL.beacon.cost,tier:3,power:BAL.beacon.power,desc:`Your ticket off this rock. Must stay at full power (${BAL.beacon.power} MW) for ${BAL.beacon.chargeTime} s to charge and summon rescue.`},
+ beacon:{n:'Planetary Escape Beacon',cost:BAL.beacon.cost,tier:3,power:BAL.beacon.power,desc:`Your ticket off this rock. Must stay at full power (${BAL.beacon.power} MW) for ${BAL.beacon.chargeTime} s to charge and summon rescue. Switch off the factory to free power for it.`},
  vault:{n:'Colony Vault',tier:99,power:BAL.ruins.vault.mw,desc:'Sealed when the colony fell. Restore its power from your grid to open it.'},
  survey:{n:'Survey Tower',cost:{iron_plate:8,copper_wire:6,glass:2},bp:'survey',desc:`Maps every tile within ${BAL.ruins.survey.explore} when built, and lights ${BAL.ruins.survey.light} tiles around itself. Needs no power.`},
  deepdrill:{n:'Deep Drill',cost:{titanium_plate:4,gear_motor:2,iron_plate:6},bp:'deepdrill',power:10,recipes:['deep_ti'],desc:'A colony drill that reaches the titanium seam from open ground: 1 Titanium Ore every 4 s, anywhere.'},
@@ -441,7 +449,9 @@ const BUILD={
  hub:{n:'Crash Pod Hub',tier:99,desc:'The surviving core of your ship. Anything belted or pushed into it goes straight to your inventory. Escape program parts are submitted here.'}
 };
 const HOTBAR=['conveyor','burner','condenser','smelter','charger','crate','wall','miner','assembler','sifter','splitter','turret','solar','bank','planter','clonepod','beacon','survey','deepdrill','medstation','reclaimer','grower','tunnel','outlet','gate','gunturret','floodlight','repairst']; // blueprints show once found
-const KEYS=['1','2','3','4','5','6','7','8','9','0','-','='];
+// Number keys: Shift opens a tab, a number alone picks a slot in the open one. Read by the key's position, since Shift+1 types "!"
+// and some keyboards need Shift for digits; a number pad must type a digit, or it is moving the cursor.
+const hotKey=e=>{const m=/^(Digit|Numpad)([1-9])$/.exec(e.code);return !m||m[1]==='Numpad'&&!/^[1-9]$/.test(e.key)?null:m[1]==='Digit'&&e.shiftKey?{n:m[2]-1,tab:true}:{n:m[2]-1}};
 // The ≡ menu's Items and Craft groups, in order (docs/specs/2026-12-11-menu-and-hotbar-design.md). Every item is in one group.
 const IGROUPS=[
  {g:'raw',n:'Raw',items:['scrap','dust','biomass','iron_ore','copper_ore','silica','ice','titanium_ore']},
@@ -450,7 +460,7 @@ const IGROUPS=[
  {g:'gear',n:'Gear & supplies',items:['water','battery','medkit','rounds','pistol','drill','armor','liner']},
  {g:'rare',n:'Rare',items:['crystal','pod_core']}];
 const ONCE=new Set(['pistol','drill','armor','liner']); // gear that does nothing twice: its recipe hides while you carry or queue one
-// The phone hotbar's categories. Each lists its buildings in HOTBAR order; every HOTBAR building is in one.
+// The hotbar's categories. Each lists its buildings in HOTBAR order; every HOTBAR building is in one.
 const CATS=[
  {c:'belts',n:'Belts',b:['conveyor','crate','splitter','tunnel','outlet']},
  {c:'power',n:'Power',b:['burner','charger','solar','bank']},
@@ -489,7 +499,7 @@ const LOGS=[
  {n:16,src:'pod',title:"For whoever comes next",text:"Varga, last entry, left in an empty pod. I couldn't finish the mast alone. If you're reading this you came down like we did. A pod's reactor core can drive a beacon if you feed it enough power. Build it, light it, and get off this rock for all of us."}
 ];
 const PHASES=[
- {n:'Phase 1 · Distress Ping',d:'Patch the Hub transmitter so a ping can reach orbit.',req:BAL.phases[0],unlock:'Auto-Miner, Assembler, Auto-Sifter, Smart Splitter, Arc Turret, titanium parts, Mk II machine upgrades, Titanium Drill, Armor Plating'},
+ {n:'Phase 1 · Distress Ping',d:'Patch the Hub transmitter so a ping can reach orbit.',req:BAL.phases[0],unlock:'Auto-Miner, Assembler, Auto-Sifter, Smart Splitter, Arc Turret, titanium parts, Scrap from Iron recipe, Mk II machine upgrades, Titanium Drill, Armor Plating'},
  {n:'Phase 2 · Orbital Relay',d:'Build a relay mast to hold a link with the rescue fleet.',req:BAL.phases[1],unlock:'Solar Panel, Battery Bank, Hydro Planter, Clone Pod, Circuit Board, Reinforced Frame and Solar Cell recipes, Mk III machine upgrades, Thermal Liner'},
  {n:'Phase 3 · Uplink Array',d:'Power the uplink array for a full beacon handshake.',req:BAL.phases[2],unlock:'Quantum Transmitter recipe, Escape Beacon'},
  {n:'Phase 4 · Planetary Escape Beacon',d:`Build the Escape Beacon and hold ${BAL.beacon.power} MW for ${BAL.beacon.chargeTime} seconds.`,req:null}
@@ -536,7 +546,7 @@ const QUESTS=[
  {id:'bank',ch:2,t:'Store the sun',g:'Build a Battery Bank',d:'It saves spare power for the night.',n:1,p:()=>count('bank'),needs:['solar6'],pay:{biomass:20}},
  {id:'grid100',ch:2,t:'Hundred megawatts',g:'Reach 100 MW of grid power',d:'Burners and solar both count.',n:100,p:()=>S.pw.cap,needs:['solar'],pay:{scrap:15}},
  {id:'circuits',ch:2,main:1,t:'Circuit run',g:'Hand in 50 Circuit Boards',d:'Each board takes 3 wire, a plate and a glass pane.',n:50,p:()=>handed(2,'circuit'),needs:['solar'],pay:{scrap:10}},
- {id:'frames',ch:2,main:1,t:'Frame work',g:'Hand in 20 Reinforced Frames',d:'Each frame takes 3 plates and 2 scrap.',n:20,p:()=>handed(2,'frame'),needs:['solar'],pay:{scrap:15}},
+ {id:'frames',ch:2,main:1,t:'Frame work',g:'Hand in 20 Reinforced Frames',d:'Each frame takes 3 plates and 2 scrap. An Assembler can make scrap from Iron Ingots.',n:20,p:()=>handed(2,'frame'),needs:['solar'],pay:{scrap:15}},
  {id:'assemblers6',ch:2,t:'Assembly hall',g:'Have 6 Assemblers',d:'One recipe per assembler: scale the slow ones.',n:6,p:()=>count('assembler'),needs:['circuits'],pay:{scrap:10}},
  {id:'phase3',ch:2,main:1,t:'Uplink array',g:'Finish Phase 3',d:'Submit the Phase 3 parts at the Hub.',n:1,p:()=>S.phase>=3?1:0,needs:['circuits','frames'],pay:{scrap:20,battery:3}},
  {id:'quantum',ch:3,main:1,t:'Quantum leap',g:'Make a Quantum Transmitter',d:'2 circuits, 2 solar cells and a frame in an assembler.',n:1,p:()=>inv('quantum')+count('beacon'),needs:['phase3'],pay:{scrap:10}},
@@ -587,10 +597,10 @@ function rates(){const s=TR.b.length*10,o={};
  return {secs:s,items:o}}
 // One machine's items a minute and share of the time it worked, or null before it has 10 s in closed batches.
 function machRate(b){let s=0,on=0,n=0;for(const B of TR.b){const m=B.m[b.id];if(m){s+=m[0];on+=m[1];n+=m[2]}}return s<10?null:{n:n*60/s,busy:on/s}}
-// A production machine's status light: g working, a waiting or stuck, r no power or offline; '' for anything else.
+// A production machine's status light: g working, a waiting or stuck, r no power or offline, o switched off; '' for anything else.
 const LIGHT_G=new Set(['Running','Burning','Standby (no load)']),LIGHT_R=new Set(['No power','Out of fuel','Offline: needs repair']);
 const tracked=b=>!!(BUILD[b.type].recipes||b.type==='miner'||b.type==='burner');
-function lightOf(b){return !tracked(b)?'':LIGHT_G.has(b.st)?'g':LIGHT_R.has(b.st)?'r':'a'}
+function lightOf(b){return !tracked(b)?'':b.st==='Switched off'?'o':LIGHT_G.has(b.st)?'g':LIGHT_R.has(b.st)?'r':'a'}
 
 // ================= STATE =================
 let S=null,grid=[],terrC=null,tctx=null,plantIdx=[],wreckIdx=[];
@@ -598,6 +608,7 @@ const cam={x:0,y:0,z:1.35};
 const mouse={x:0,y:0,down:false,in:false,tx:-1,ty:-1};
 const build={type:null,dir:0,lastTx:-1,lastTy:-1,lastBelt:null};
 const gather={active:false,x:0,y:0,p:0,got:false,keep:false};
+let atStart=true; // the game behind the start screen is a placeholder: never saved, never run (docs/specs/2026-12-21-late-game-and-first-minute-design.md)
 let running=false,floats=[],motes=[],dpr=1,uiT=0,saveT=0,rtime=0,panelB=null,keys={},lastSpeed=1,modalKind=null;
 const cv=$('cv'),ctx=cv.getContext('2d');
 
@@ -908,7 +919,7 @@ function drawB(g,type,px,py,dir,b,tm){
   if(c>0){g.fillStyle='#1b1729';g.fillRect(px+4,py+28,24,3);g.fillStyle='#c68bff';g.fillRect(px+4,py+28,24*c,3)}break}
  }
  if(OUTPUTS.has(type)){g.save();g.translate(cx,cy);g.rotate(dir*Math.PI/2);g.fillStyle='#ffcf5a';g.strokeStyle='#2a1a0f';g.lineWidth=1;g.beginPath();g.moveTo(12,-5);g.lineTo(18,0);g.lineTo(12,5);g.closePath();g.fill();g.stroke();g.restore()}
- if(b&&BUILD[type].power){const c=b.st==='No power'||b.st==='Low power'?'#ff5a4f':on?'#5fd68a':'#ffb347';g.fillStyle=c;g.beginPath();g.arc(px+26,py+6,2.6,0,7);g.fill();g.strokeStyle='#000a';g.stroke()}
+ if(b&&BUILD[type].power){const c=b.st==='Switched off'?'#9a948c':b.st==='No power'||b.st==='Low power'?'#ff5a4f':on?'#5fd68a':'#ffb347';g.fillStyle=c;g.beginPath();g.arc(px+26,py+6,2.6,0,7);g.fill();g.strokeStyle='#000a';g.stroke()}
 }
 
 // ================= RUNS =================
@@ -1434,6 +1445,7 @@ function shellDone(b){
 // live copy underneath never comes back. replaces(): a save goes to the account without asking when it's the death of
 // the run the account holds live (same seed), or when the account holds another run that is finished.
 function saveMeta(json){try{const o=JSON.parse(json);return {at:o.savedAt||0,dead:!!o.dead,won:!!o.won,over:!!(o.dead||o.won),seed:o.seed,id:o.id}}catch(e){return {at:0,dead:false,won:false,over:false}}}
+const saveWhere=json=>{try{const o=JSON.parse(json);return `Day ${Math.floor((o.time||0)/DAY+.04)+1}, Phase ${(o.phase||0)+1}`}catch(e){return ''}}; // for the New run warning; '' for a damaged save, which mustn't block a new run
 function pickSave(l,c){const a=l?{json:l}:null,b=c?{json:c.save,c}:null,[n,o]=c&&c.savedAt>(l?saveMeta(l).at:-1)?[b,a]:[a,b],live=x=>x&&!saveMeta(x.json).over;
  return live(n)?n:n&&live(o)&&!sameRun(saveMeta(o.json),saveMeta(n.json))?o:null} // a finished run hides its own older copies, not another run
 const replaces=(mine,theirs)=>{const a=saveMeta(mine),b=saveMeta(theirs);return sameRun(a,b)?a.over&&!b.over:b.over};
@@ -1540,7 +1552,7 @@ function shareBanks(banks,total,lim,dt,sign=1){
 function outRoom(b,r){if(r.out==='SIFT')return total(b.outB)<20;if(r.out==='LIFE')return true;for(const k in r.out)if((b.outB[k]||0)+r.out[k]>20)return false;return true}
 const padNear=b=>inReach(b.x,b.y,BAL.walk.padRange);
 function wantsPower(b){
- const d=BUILD[b.type];if(!d.power||b.off)return false;
+ const d=BUILD[b.type];if(!d.power||b.off||b.halt)return false;
  if(d.recipes){const r=RECIPES[b.recipe];return !!r&&!(b.crafting&&b.prog>=1)&&(b.crafting||(hasAll(b.inB,r.in)&&outRoom(b,r)))} // a pod holding a finished shell draws nothing
  if(b.type==='miner')return total(b.outB)<10;
  if(b.type==='charger')return S.M.suit<99.9&&padNear(b);
@@ -1586,7 +1598,9 @@ function tick(dt){
   const d=BUILD[b.type];
   if(tracked(b)){const m=trM(b);m[0]+=dt;if(b.on)m[1]+=dt} // b.on from the step before: one step late, never noticed
   if(isBelt(b)){tickBelt(b,dt);continue}
-  if(b.off){b.on=false;b.st='Offline: needs repair';if(b.lit){b.lit=false;sightDirty=true}continue} // keeps its recipe, contents and fuel; a broken floodlight goes dark
+  if(b.off||b.halt){b.on=false;if(b.lit){b.lit=false;sightDirty=true} // broken or switched off: keeps its recipe, contents and fuel; a floodlight goes dark
+   if(!b.off){if(b.crafting&&b.prog>=1&&RECIPES[b.recipe].out==='LIFE')shellDone(b);if(OUTPUTS.has(b.type))pushOut(b)} // switched off: what it already made still goes out
+   b.st=b.off?'Offline: needs repair':'Switched off';continue}
   if(b.type==='hub'){b.st='Online';continue}
   if(b.type==='burner'){if(b.fuel>0){b.fuel-=dt*load;b.on=load>0;b.st=load>0?'Burning':'Standby (no load)'}else{b.on=false;b.st=(b.inB.biomass||0)>0?'Standby (no load)':'Out of fuel'}continue}
   if(d.recipes){
@@ -1652,7 +1666,7 @@ const handT=r=>r.ht||+(r.t*BAL.handMult).toFixed(2);
 // ================= BALANCE ANALYZER =================
 // Expands a parts list down to raw resources and machine-seconds per recipe, using each item's main recipe.
 // Per recipe, not per machine type: a real line runs one recipe per machine.
-const PRODUCER={};for(const id in RECIPES){const r=RECIPES[id];if(typeof r.out!=='object'||id==='recycle'||r.bp)continue;for(const k in r.out)if(!PRODUCER[k])PRODUCER[k]=id}
+const PRODUCER={};for(const id in RECIPES){const r=RECIPES[id];if(typeof r.out!=='object'||id==='recycle'||id==='scrap_iron'||r.bp)continue;for(const k in r.out)if(!PRODUCER[k])PRODUCER[k]=id}
 function expand(need){
  const raw={},mt={};
  const go=(id,n)=>{const rid=PRODUCER[id];if(!rid){raw[id]=(raw[id]||0)+n;return}const r=RECIPES[rid],crafts=n/r.out[id];
@@ -1786,12 +1800,22 @@ function tryPlace(type,x,y,dir,quiet){
 // A belt or machine pointing into a splitter's side or front is refused for good; say so when the splitter goes down.
 function sideFeedWarn(b){for(let i=0;i<3;i++){const d=splitDir(b,i),n=at(b.x+DX[d],b.y+DY[d]);
  if(n&&(n.type==='conveyor'||OUTPUTS.has(n.type))&&isOpp(n.dir,d)){toast('Splitters only take items from behind.','bad');return}}}
+// Switching machines off (docs/specs/2026-12-21-late-game-and-first-minute-design.md). b.halt: 1 by its own switch, 2 by the
+// beacon's Switch off the factory, which later turns only its own back on. b.off is something else: knocked offline.
+const canSwitch=b=>!!BUILD[b.type].power&&b.type!=='vault'; // a Vault has its own button
+const factoryOff=()=>S.buildings.some(b=>b.halt===2);
+function setHalt(b,v){if(v)b.halt=v;else delete b.halt;if(!b.off)b.st=v?'Switched off':'Idle'} // said now: the game may be paused
+function switchMachine(b){setHalt(b,b.halt?0:1);if(panelB===b)renderPanel()}
+function switchFactory(off){let n=0;
+ for(const b of S.buildings)if(off?!b.halt&&(b.type==='miner'||BUILD[b.type].recipes):b.halt===2){setHalt(b,off?2:0);n++}
+ if(panelB)renderPanel();return n}
 function deconstruct(b){
  if(!b||b.type==='hub'||b.type==='vault'||!inReach(b.x,b.y,BAL.walk.buildReach))return; // right-click, right-drag, X and the panel all come through here
  const d=BUILD[b.type],f=hpOf(b)/maxHp(b),cost=b.paid||d.cost; // rare finds come back whole
  for(const k in cost){const n=k==='crystal'||k==='pod_core'?cost[k]:Math.floor(cost[k]*f);addInv(k,n);trUsed(k,-n)} // a refund takes back what building it used
  for(const k in b.inB)addInv(k,b.inB[k]);for(const k in b.outB)addInv(k,b.outB[k]);for(const i of b.items)addInv(i.id,1);
  if(b.crafting&&RECIPES[b.recipe])for(const k in RECIPES[b.recipe].in)addInv(k,RECIPES[b.recipe].in[k]);
+ if(b.type==='beacon')switchFactory(false); // its button goes with it
  const mate=b.type==='tunnel'?unpairTunnel(b):null; // its underground items come back too
  S.buildings=S.buildings.filter(o=>o!==b);grid[b.y*W+b.x]=null;if(mate)pairTunnel(mate);sightDirty=true;if(panelB===b)closePanel();
  floatTxt('Deconstructed','#ffcf5a',b.x,b.y);sfx('remove');
@@ -1948,7 +1972,8 @@ addEventListener('keydown',e=>{
   if((e.key==='Escape'||e.key==='`')&&(modalKind==='help'||modalKind==='dev'||modalKind==='quests'||modalKind==='wake'||modalKind==='log'||modalKind==='map'))closeModal();return}
  if(e.key==='`'&&running){showModal('dev');return}
  const k=e.key.toLowerCase();keys[k]=true;
- const hi=KEYS.indexOf(e.key);if(hi>=0){const t=tabMode()?tabSlots()[hi]?.dataset.t:HOTBAR[hi];if(t)selectBuild(t);e.preventDefault();return}
+ const hk=e.metaKey||e.ctrlKey||e.altKey||/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)?null:hotKey(e);
+ if(hk){if(!hk.tab){const s=document.querySelectorAll('#hotbar .slot:not(.off)')[hk.n];if(s)selectBuild(s.dataset.t)}else if(CATS[hk.n])openCat(CATS[hk.n].c);e.preventDefault();return}
  if(!running)return;
  switch(k){
   case 'q':drink();break;case 'e':useBattery();break;case 'l':quickLoad();break;case 'f':enqueueHand('sift',1);break;case 'h':useMedkit();break;
@@ -1962,13 +1987,13 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{keys={};mouse.down=false});
-function selectBuild(t){if(!unlockedB(t))return toast(`${BUILD[t].n} is locked — complete Phase ${BUILD[t].tier}.`,'bad');if(build.type===t){cancelBuild();return}build.type=t;endFight();stopGather();closePanel();if(SET.hotCat!==catOf(t)){setSetting('hotCat',catOf(t));applyCat()}updateHotbar()}
+function selectBuild(t){if(!unlockedB(t))return toast(`${BUILD[t].n} is locked — complete Phase ${BUILD[t].tier}.`,'bad');if(build.type===t){cancelBuild();return}build.type=t;endFight();stopGather();closePanel();if(SET.hotCat!==catOf(t))openCat(catOf(t));updateHotbar()}
 function cancelBuild(){build.type=null;build.lastBelt=null;updateHotbar()}
 function togglePause(){if(S.speed===0)setSpeed(lastSpeed||1);else{lastSpeed=S.speed;setSpeed(0)}}
 function setSpeed(s){S.speed=s;for(const b of document.querySelectorAll('#speed button'))b.classList.toggle('on',+b.dataset.s===s)}
 $('speed').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const s=+b.dataset.s;if(s>0)lastSpeed=s;setSpeed(s)}});
 $('a-drink').onclick=()=>running&&drink();$('a-batt').onclick=()=>running&&useBattery();$('a-sift').onclick=()=>running&&enqueueHand('sift',1);$('a-med').onclick=()=>running&&useMedkit();
-$('gchip').onclick=()=>stopGather();$('btn-quests').onclick=()=>openBook();$('btn-save').onclick=()=>save(false);$('btn-help').onclick=()=>showModal('help');
+$('gchip').onclick=()=>stopGather();$('btn-quests').onclick=()=>openBook();$('goal').onclick=()=>openBook(goalLine()?.q);$('btn-save').onclick=()=>save(false);$('btn-help').onclick=()=>showModal('help');
 
 // ================= UI: TOASTS / FLOATS / TIPS =================
 function toast(msg,kind){const d=document.createElement('div');d.className='toast '+(kind||'');d.textContent=msg;const box=$('toasts');box.appendChild(d);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>d.remove(),3800)}
@@ -2018,26 +2043,21 @@ function showCanvasTip(cx,cy){
 
 // ================= UI: HOTBAR =================
 function renderHotbar(){
- const hb=$('hotbar');hb.innerHTML='';
- HOTBAR.filter(t=>!BUILD[t].bp||unlockedB(t)).forEach(t=>{const i=HOTBAR.indexOf(t),s=document.createElement('div');s.className='slot'+(unlockedB(t)?'':' locked');s.dataset.t=t;
+ const hb=$('hotbar'),no={};hb.innerHTML=''; // no: slots so far in each tab, which number them
+ HOTBAR.filter(t=>!BUILD[t].bp||unlockedB(t)).forEach(t=>{const s=document.createElement('div'),key=no[catOf(t)]=(no[catOf(t)]||0)+1;s.className='slot'+(unlockedB(t)?'':' locked');s.dataset.t=t;
   const c=document.createElement('canvas');c.width=80;c.height=80;const g=c.getContext('2d');g.scale(80/36,80/36);g.translate(2,4);drawB(g,t,0,0,0,null,0);
-  s.innerHTML=`<span class="k">${KEYS[i]||''}</span>`;s.appendChild(c);
-  s.onclick=()=>running&&selectBuild(t);s.onmousemove=e=>showTip(buildTipHTML(t)+`<div class="m r">${slotKey(t)?'Hotkey '+slotKey(t):'No hotkey'} · R rotates · right-click cancels</div>`,e.clientX,e.clientY);s.onmouseleave=hideTip;
+  s.innerHTML=`<span class="k">${key}</span>`;s.appendChild(c);
+  s.onclick=()=>running&&selectBuild(t);s.onmousemove=e=>showTip(buildTipHTML(t)+`<div class="m r">Hotkey ${key} · R rotates · right-click cancels</div>`,e.clientX,e.clientY);s.onmouseleave=hideTip;
   hb.appendChild(s)});
- $('hcats').innerHTML=CATS.map(C=>`<button data-c="${C.c}">${C.n}</button>`).join('');
+ $('hcats').innerHTML=CATS.map((C,i)=>`<button data-c="${C.c}"><b class="mouse-only">${i+1}</b> ${C.n}</button>`).join('');
  applyCat();updateHotbar();
 }
-// The phone hotbar's category (docs/specs/2026-12-11-menu-and-hotbar-design.md). A tab whose buildings are all locked is dimmed.
+// The hotbar's open tab (docs/specs/2026-12-11-menu-and-hotbar-design.md). A tab whose buildings are all locked is dimmed.
 function applyCat(){const c=SET.hotCat;
- for(const s of document.querySelectorAll('#hotbar .slot'))s.classList.toggle('off',catOf(s.dataset.t)!==c);relabel();
- for(const b of document.querySelectorAll('#hcats button')){b.classList.toggle('on',b.dataset.c===c);b.classList.toggle('dim',CATS.find(C=>C.c===b.dataset.c).b.every(t=>!unlockedB(t)))}}
-// With the phone tabs showing, slots are numbered 1–6 within the open tab and the number keys pick from it; the full bar keeps its 1–= keys.
-const tabMode=()=>getComputedStyle($('hcats')).display!=='none';
-const tabSlots=()=>[...document.querySelectorAll('#hotbar .slot:not(.off)')];
-function slotKey(t){if(!tabMode())return KEYS[HOTBAR.indexOf(t)]||'';const n=tabSlots().findIndex(s=>s.dataset.t===t);return n>=0&&n<9?String(n+1):''}
-function relabel(){for(const s of document.querySelectorAll('#hotbar .slot'))s.querySelector('.k').textContent=slotKey(s.dataset.t)}
-addEventListener('resize',relabel); // turning a phone or narrowing a window switches between the two
-$('hcats').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){setSetting('hotCat',b.dataset.c);applyCat()}});
+ for(const s of document.querySelectorAll('#hotbar .slot'))s.classList.toggle('off',catOf(s.dataset.t)!==c);
+ for(const b of document.querySelectorAll('#hcats button')){const on=b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.classList.toggle('dim',CATS.find(C=>C.c===b.dataset.c).b.every(t=>!unlockedB(t)))}}
+function openCat(c){setSetting('hotCat',c);applyCat()}
+$('hcats').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)openCat(b.dataset.c)});
 function updateHotbar(){
  for(const s of document.querySelectorAll('.slot')){const t=s.dataset.t;s.classList.toggle('sel',build.type===t);s.classList.toggle('cant',unlockedB(t)&&!afford(BUILD[t].cost))}
  const bh=$('buildhint'),t=build.type||'';
@@ -2050,22 +2070,29 @@ $('buildhint').addEventListener('click',e=>{const a=e.target.closest('button')?.
 $('btn-side').onclick=()=>{stopGather();$('app').classList.toggle('side-open')};$('btn-side-x').onclick=()=>$('app').classList.remove('side-open');
 
 // ================= QUESTS =================
-// S.quests: id → 1 done (reward waiting) or 2 claimed. A quest opens once everything in its needs is done or claimed.
+// S.quests: id → 1 done (reward waiting) or 2 claimed. A quest opens once everything in its needs is done or claimed, or once
+// its phase is finished: skipping a building must never lock what comes after. Next follows the current phase.
 const count=t=>S.buildings.filter(b=>b.type===t).length;
 const QBY=Object.fromEntries(QUESTS.map(q=>[q.id,q]));
 const qState=id=>S.quests[id]||0;
-const questOpen=q=>!qState(q.id)&&q.needs.every(id=>qState(id)>0);
+const questOpen=q=>!qState(q.id)&&(q.ch<S.phase||q.needs.every(id=>qState(id)>0));
 const qStateName=q=>{const s=qState(q.id);return s===2?'claimed':s===1?'ready':questOpen(q)?'open':'locked'};
 const hasPay=q=>Object.keys(q.pay).length>0;
 const questsReady=()=>QUESTS.filter(q=>qState(q.id)===1);
-const nextQuest=()=>QUESTS.find(q=>q.main&&questOpen(q));
+const nextQuest=()=>QUESTS.find(q=>q.main&&q.ch>=S.phase&&questOpen(q));
+const goalText=q=>`${q.g} (${Math.floor(questProg(q))}/${q.n})`;
+// The goal line on phones: {t, q: the quest a tap opens, ready}. A waiting reward comes before the next goal.
+function goalLine(){const rd=questsReady(),q=rd[0]||nextQuest();
+ return !q?null:rd.length?{t:rd.length>1?`${rd.length} rewards ready`:`Reward ready: ${q.t}`,q,ready:true}:{t:`Next: ${goalText(q)}`,q,ready:false}}
 function questProg(q){let v=0;try{v=+q.p()||0}catch(e){}return Math.min(v,q.n)} // a broken progress read counts as 0, never stops the game
 // Runs with the UI refresh while the game is running. An open quest whose goal is met becomes done and stays done.
 function checkQuests(){
+ const got=[];
  for(const q of QUESTS)if(questOpen(q)&&questProg(q)>=q.n){
   S.quests[q.id]=hasPay(q)?1:2; // nothing to claim: straight to claimed
-  if(hasPay(q))toast(`Quest complete: ${q.t}. Claim it in the quest book.`,'good');
+  if(hasPay(q))got.push(q);
  }
+ if(got.length)toast(got.length>1?`${got.length} quests complete. Claim them in the quest book.`:`Quest complete: ${got[0].t}. Claim it in the quest book.`,'good');
 }
 function claimQuest(id){const q=QBY[id];if(!q||qState(id)!==1)return false;for(const k in q.pay){addInv(k,q.pay[k]);trMade(k,q.pay[k])}S.quests[id]=2;return true}
 // Tree layout for one chapter. A quest's row is 0 when none of its needs are in this chapter, else one below the
@@ -2094,7 +2121,8 @@ function updateMile(){
  else{const b=S.buildings.find(o=>o.type==='beacon');
   box.innerHTML=b?`<div class="req"><span>Beacon charge</span><span class="n">${Math.floor(b.charge*100)}%</span><div class="bar"><i style="width:${b.charge*100}%;background:#c68bff"></i></div></div><div class="pdsc">${esc(b.st)} · grid ${Math.round(Math.max(S.pw.cap,S.pw.avail||0))} MW available, ${Math.round(S.pw.demand)} MW demanded</div>`
    :'<div class="pdsc">Beacon cost: '+Object.keys(BUILD.beacon.cost).map(k=>`${it(k,BUILD.beacon.cost[k])} (${inv(k)})`).join(', ')+'</div>'}
- const nq=nextQuest();$('tipbtn').classList.toggle('hidden',!nq);if(nq)$('tiptxt').textContent=`${nq.g} (${Math.floor(questProg(nq))}/${nq.n})`;
+ const nq=nextQuest();$('tipbtn').classList.toggle('hidden',!nq);if(nq)$('tiptxt').textContent=goalText(nq);
+ const gl=goalLine(),ge=$('goal');ge.classList.toggle('hidden',!gl);if(gl){ge.classList.toggle('ready',gl.ready);if(ge.textContent!==gl.t)ge.textContent=gl.t}
  const b4=S.buildings.find(o=>o.type==='beacon'); // the folded one-line summary
  $('mile-sum').textContent=P.req?`${P.n} · ${Math.floor(handedAll(S.phase)/total(P.req)*100)}%`:b4?`Beacon ${Math.floor(b4.charge*100)}%`:'Beacon: build it';
 }
@@ -2211,6 +2239,7 @@ ${b.open?'':`<div class="pd" style="margin-top:6px">Draws ${d.power} MW for ${BA
   +'<div class="srow">Keep at least<span><button data-a="keep" data-d="-10" aria-label="Keep 10 fewer">−</button> <b id="mp-keep"></b> <button data-a="keep" data-d="10" aria-label="Keep 10 more">+</button></span></div><div class="pst" id="mp-st"></div>';
  else if(b.type!=='conveyor')h+=`<div class="pst" id="mp-st"></div>${tracked(b)&&b.type!=='clonepod'?'<div class="pd" id="mp-rate"></div>':''}${b.type==='hub'||isWall(b)||b.type==='floodlight'||b.type==='repairst'?'':'<div class="bar"><i id="mp-pg"></i></div>'}<div class="pd" id="mp-hp" style="margin-top:6px"></div><div id="mp-rep"></div>${UPGRADABLE.includes(b.type)?'<div id="mp-up"></div>':''}`;
  if(d.power)h+=`<div class="pd" style="margin-top:6px">Uses ${d.power*mkOf(b).power} MW</div>`;
+ if(canSwitch(b))h+=`<div class="pbtns"><button data-a="halt">Switch ${b.halt?'on':'off'}</button>${b.type==='beacon'?`<button data-a="factory">${factoryOff()?'Switch the factory back on':'Switch off the factory'}</button>`:''}</div>`;
  if(d.recipes&&d.recipes.length>1)h+='<div class="sub">Recipe</div><div class="rlist">'+d.recipes.filter(unlockedR).map(r=>`<button class="rbtn ${b.recipe===r?'on':''}" data-a="recipe" data-r="${r}">${recipeHTML(r)}</button>`).join('')+'</div>';
  else if(d.recipes)h+=`<div class="sub">Recipe</div><div>${recipeHTML(d.recipes[0])}</div>`;
  if(b.type==='hub')h+=`<div class="sub">Escape program</div><div>${PHASES[S.phase].n}. Use the panel on the right to submit parts.</div>`;
@@ -2231,11 +2260,12 @@ mp.addEventListener('change',e=>{const t=e.target.closest('[data-s]');if(t&&pane
 mp.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||!panelB)return;const b=panelB;
  switch(t.dataset.a){case 'close':closePanel();break;case 'recipe':setRecipe(b,t.dataset.r);break;case 'load':loadInputs(b);break;case 'take':takeAll(b);break;case 'keep':b.keep=Math.max(0,b.keep+ +t.dataset.d);updatePanel();break;
   case 'fill':{const id=t.closest('.frow').dataset.k,ask=+t.dataset.n||Infinity,had=inv(id),n=fillCrate(b,id,ask);
-   toast(!n?'Crate full.':n<Math.min(had,ask)?`Crate full: put in ${n} ${ITEMS[id].n}.`:`Put in ${n} ${ITEMS[id].n}.`,n?'':'bad');updatePanel();break}case 'rot':turnB(b,(b.dir+1)%4);break;case 'del':deconstruct(b);break;case 'repair':repair(b);break;case 'upgrade':upgrade(b);break;case 'vault':b.pwr=b.pwr?0:1;renderPanel();break}});
+   toast(!n?'Crate full.':n<Math.min(had,ask)?`Crate full: put in ${n} ${ITEMS[id].n}.`:`Put in ${n} ${ITEMS[id].n}.`,n?'':'bad');updatePanel();break}case 'rot':turnB(b,(b.dir+1)%4);break;case 'del':deconstruct(b);break;case 'repair':repair(b);break;case 'halt':switchMachine(b);break;
+  case 'factory':{const off=!factoryOff(),n=switchFactory(off);toast(n?`${n} machine${n>1?'s':''} switched ${off?'off':'back on'}.`:'Nothing to switch off.');break}case 'upgrade':upgrade(b);break;case 'vault':b.pwr=b.pwr?0:1;renderPanel();break}});
 function updatePanel(){
  const b=panelB;if(!b)return;if(!S.buildings.includes(b)||!inReach(b.x,b.y,BAL.walk.buildReach)){closePanel();return} // walked out of reach
  const st=$('mp-st'),pg=$('mp-pg');
- if(st){st.textContent=(b.st||'')+(b.type==='crate'?` · ${total(b.inB)} / 300 items`:b.type==='clonepod'?` · Shell ${Math.floor(b.prog*100)}% · Lives ${S.lives}/${BAL.lives.max}`:b.type==='bank'?` · ${Math.round(b.charge*BAL.bank.mj).toLocaleString('en-US')} / ${BAL.bank.mj.toLocaleString('en-US')} MJ`:'');st.style.color=/No power|Low|Out of|full|Waiting|No recipe|Stand within|Offline|offline|Empty|Holding|Too far|Pick an|No exit|Off by day|Needs/.test(b.st)?'var(--acc)':'var(--good)';
+ if(st){st.textContent=(b.st||'')+(b.type==='crate'?` · ${total(b.inB)} / 300 items`:b.type==='clonepod'?` · Shell ${Math.floor(b.prog*100)}% · Lives ${S.lives}/${BAL.lives.max}`:b.type==='bank'?` · ${Math.round(b.charge*BAL.bank.mj).toLocaleString('en-US')} / ${BAL.bank.mj.toLocaleString('en-US')} MJ`:'');st.style.color=b.st==='Switched off'?'var(--mut)':/No power|Low|Out of|full|Waiting|No recipe|Stand within|Offline|offline|Empty|Holding|Too far|Pick an|No exit|Off by day|Needs/.test(b.st)?'var(--acc)':'var(--good)';
   let p=b.prog;if(b.type==='burner')p=b.fuel/BAL.biomassSeconds;if(b.type==='beacon'||b.type==='vault'||b.type==='bank')p=b.charge;if(b.type==='charger')p=S.M.suit/100;if(b.type==='solar')p=(b.gen||0)/BAL.solarMW;
   if(pg)pg.style.cssText=`width:${clamp(p,0,1)*100}%;background:${b.type==='beacon'?'#c68bff':'var(--acc)'}`}
  const rl=$('mp-rate');if(rl){const m=machRate(b),r=RECIPES[b.recipe]; // nothing until it has 10 s of counts
@@ -2374,7 +2404,7 @@ function render(rdt){
  for(const b of S.buildings){if(!vis(b))continue;const px=b.x*TILE,py=b.y*TILE; // crate fill bars; status lights (top left: the Mk badge is top right)
   if(b.type==='crate'){ctx.fillStyle='#000a';ctx.fillRect(px+3,py+26,26,3);ctx.fillStyle='#ffb347';ctx.fillRect(px+3,py+26,26*Math.min(1,total(b.inB)/300),3)}
   const l=SET.lights&&lightOf(b);if(l){ctx.fillStyle='#000c';ctx.beginPath();ctx.arc(px+7,py+7,5,0,7);ctx.fill();
-   ctx.fillStyle=l==='g'?'#5fd68a':l==='a'?'#ffb347':'#ff5a4f';ctx.beginPath();ctx.arc(px+7,py+7,3.6,0,7);ctx.fill()}}
+   ctx.fillStyle=l==='g'?'#5fd68a':l==='a'?'#ffb347':l==='o'?'#9a948c':'#ff5a4f';ctx.beginPath();ctx.arc(px+7,py+7,3.6,0,7);ctx.fill()}}
  for(const b of S.buildings){if(b.hp==null||!vis(b))continue;const px=b.x*TILE,py=b.y*TILE;
   ctx.fillStyle='#000a';ctx.fillRect(px+4,py+33,24,3);ctx.fillStyle=b.off?'#ff5a4f':'#ffb347';ctx.fillRect(px+4,py+33,24*b.hp/maxHp(b),3);
   if(b.off&&Math.random()<.6){const sx=px+6+Math.random()*18,sy=py+3+Math.random()*16;ctx.strokeStyle='#ffe066';ctx.lineWidth=1.5;
@@ -2455,11 +2485,12 @@ const hasSave=()=>!!pickSave(localJSON(),cloudSave);
 // A newer save makes this page stale: it writes nothing more, and the newer modal (which Esc can't close) asks for a reload.
 let staleSave=false;
 function goStale(){staleSave=true;showModal('newer')}
-function useSave(json){if(newer(json)){goStale();return false}if(saveMeta(json).over)return false;S=JSON.parse(json);afterLoad();setSpeed(S.speed||1);return true}
+function useSave(json){if(newer(json)){goStale();return false}if(saveMeta(json).over)return false;S=JSON.parse(json);afterLoad();atStart=false;setSpeed(S.speed||1);return true}
 // Another tab or device finished this run: this copy ends the same way, won or lost.
 function endHere(m,where,json){closePanel();let s=null;try{s=JSON.parse(json)}catch(e){}
  if(m.won){S.won=true;showModal('won',`This run was won ${where}.`,s)}else{S.lives=0;S.dead=true;showModal('dead',`This run ended ${where}.`,s)}}
 function save(silent){
+ if(atStart)return;
  if(staleSave){if(!silent)showModal('newer');return}
  if(newer(localJSON())){goStale();return}
  const at=S.savedAt=Date.now(),json=JSON.stringify(S);let ok=true;
@@ -2480,7 +2511,7 @@ function load(){try{
 // On the Claude link the save also goes to Claude's storage, private to whoever is signed in, so one game follows you
 // between phone and computer. cloudRev is the cloud save this game came from or last wrote. Until it is set, or once
 // another device has saved since, a save asks before replacing what is there.
-let cloud=null,cloudSave=null,cloudRev,cloudSent='',cloudNewer=null,cloudQ=Promise.resolve();
+let cloud=null,cloudSave=null,cloudRev,cloudSent='',cloudNewer=null,cloudQ=Promise.resolve(),cloudWait=!!(window.claude&&window.claude.use); // cloudWait: not read yet
 const cloudNext=f=>cloudQ=cloudQ.then(f,f); // one cloud call at a time, in order
 const cloudRead=()=>Promise.race([cloud.get(),new Promise((_,no)=>setTimeout(no,10000,new Error('timeout')))])
  .then(s=>{if(s.metadata&&s.metadata.fromCache)throw new Error('cached');return cloudSave=s.exists?s.data():null}); // a cached copy can be older than another device's save
@@ -2505,14 +2536,17 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(running||(['help','quests','dev','log','map'].includes(modalKind)&&S.time>0&&!S.won))save(true);return} // a phone may close a hidden tab: keep the last few seconds, pause screens included (not over the intro or a win, which keyboard focus can reach)
  if(cloud&&cloudRev!==undefined)cloudNext(()=>cloudRead().then(r=>{if(r&&r.rev!==cloudRev)conflict(r)}).catch(()=>{})); // back on screen: has another device saved meanwhile?
 });
+// The start screen's Begin waits for that first read, 10 s at most, so a quick tap can't start over a game about to appear.
+function cloudRead1(){cloudWait=false;if(modalKind==='intro')showModal('intro');else if(modalKind==='run'){nrWarn();nrGo()}}
+if(cloudWait)setTimeout(()=>cloudWait&&cloudRead1(),10000);
 (async()=>{try{
  if(!window.claude||!window.claude.use)return; // opened as a plain file: this browser's storage only
  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=user&&await user.id();
- if(!db||!id)return;cloud=db.doc(`data/users/${id}/save`);
+ if(!db||!id){cloudRead1();return}cloud=db.doc(`data/users/${id}/save`);
  await cloudRead();if(cloudSave&&newer(cloudSave.save)){goStale();return}
  const l=localJSON();if(l&&cloudSave&&saveMeta(l).over&&saveMeta(l).at>cloudSave.savedAt&&replaces(l,cloudSave.save))cloudPush(l,saveMeta(l).at); // a death or win this browser couldn't send
- if(cloudSave&&modalKind==='intro')showModal('intro');
-}catch(e){}})();
+ cloudRead1();
+}catch(e){if(cloudWait)cloudRead1()}})();
 const CONTROLS=`<h2>Controls</h2><div class="keys touch-only">
 <span><b>Tap</b></span><span>Walk there. Tap hull, ore, ice, scrub, a pod or a crate to gather it until it runs out or you tap Stop; double-tap sand to keep scooping dust. Tap a machine or belt to open it: recipes, load, take, rotate, deconstruct (refund in proportion to health)</span>
 <span><b>Hold</b></span><span>Gather only while you hold. Out of reach, you walk over first.</span>
@@ -2525,13 +2559,16 @@ const CONTROLS=`<h2>Controls</h2><div class="keys touch-only">
 <span><kbd>WASD</kbd> / arrows</span><span>Walk · middle-drag to look around · mouse wheel zooms</span>
 <span><kbd>LMB</kbd></span><span>Click to walk there or open a machine · click hull, ore, ice, scrub, a pod or a crate to gather it until it runs out, double-click sand to keep scooping dust · hold to gather only while held (out of reach, you walk over first)</span>
 <span><kbd>LMB</kbd> a creature</span><span>Attack it: the Scrap Pistol if you carry one and Rounds, otherwise your suit's cutter up close</span>
-<span><kbd>1</kbd>–<kbd>=</kbd></span><span>Pick a building from the hotbar (with category tabs showing, the open tab's slots are 1–6) · <kbd>R</kbd> rotate · drag to lay conveyors or walls</span>
+<span><kbd>Shift</kbd> <kbd>1</kbd>–<kbd>6</kbd></span><span>Open a hotbar tab, from Belts to Colony</span>
+<span><kbd>1</kbd>–<kbd>7</kbd></span><span>Pick a building from the open tab · <kbd>R</kbd> rotate · drag to lay conveyors or walls</span>
 <span><kbd>RMB</kbd> / <kbd>X</kbd></span><span>Cancel build · deconstruct (refund in proportion to health)</span>
 <span><kbd>Q</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>H</kbd></span><span>Drink water · swap battery · hand-sift dust · use a Medkit</span>
 <span><kbd>L</kbd></span><span>Load the machine under the mouse, or the open panel's, with its inputs from your pack</span>
 <span><kbd>Space</kbd> <kbd>T</kbd></span><span>Pause · cycle speed 1×/2×/4×</span>
 <span><kbd>\`</kbd></span><span>Balance panel: phase costs, jump to any phase, test tools</span></div>
 <p style="color:var(--mut)">You gather within ${BAL.walk.gatherReach} tiles, and build or use machines within ${BAL.walk.buildReach}. A Charging Pad charges your suit while you stand within ${BAL.walk.padRange}.</p>`;
+const BASICS=`<h2>Stay alive</h2><ul><li><b>Thirst</b> drains faster in the heat. Drink water canisters with <span class="mouse-only"><kbd>Q</kbd></span><span class="touch-only">the Drink button</span>; make more by melting Ice Shards in a Condenser.</li><li><b>Suit power</b> regulates your <b>core temperature</b>. If it hits zero your body drifts toward the outside air. Recharge by standing near a Charging Pad, or with a Battery Cell (<span class="mouse-only"><kbd>E</kbd></span><span class="touch-only">the Battery button</span>).</li></ul>
+<h2>Escape</h2><ul><li>Salvage scrap from the hull, sift dust for ore, and build a powered factory. Belt finished parts into the Hub and submit them to complete each phase of the escape program, ending with the <b>Planetary Escape Beacon</b>.</li></ul>`;
 // The New run screen (docs/specs/2026-12-13-runs-and-scoring-design.md). nr: the run being set up. nrFrom: the screen
 // Back returns to, as showModal's arguments; Back never resumes the placeholder game built behind the intro.
 let nr=null,nrFrom=['intro'];
@@ -2544,18 +2581,23 @@ function nrSync(typed){ // show nr; typed: the code box holds what was typed, so
  for(const l of $('nr-mods').children){const on=nr.m.includes(l.dataset.m);l.classList.toggle('on',on);l.firstChild.checked=on;l.firstChild.disabled=dl}
  $('nr-mods').classList.toggle('locked',dl);$('nr-dd').textContent=RUNMODS[nr.d].d+'.';
  const msg=$('nr-msg');msg.className='nr-msg';msg.textContent=dl?`Today's map (${nr.daily}): ${runName(nr)}. Its settings are fixed, so everyone plays the same run.`:'';
- $('nr-pct').textContent='Score ×'+runPct(nr)/100;$('nr-go').disabled=false}
+ $('nr-pct').textContent='Score ×'+runPct(nr)/100;nrGo()}
+// Begin waits for the first look at the account, and for a code that reads.
+function nrGo(){const b=$('nr-go');b.disabled=cloudWait||$('nr-code').classList.contains('bad');b.textContent=cloudWait?'Checking for a saved game…':'Begin survival'}
+// Starting a run replaces the saved game: say which, in this browser or the account. Once said, the first save doesn't ask again.
+function nrWarn(){const p=pickSave(localJSON(),cloudSave),w=p&&saveWhere(p.json);$('nr-warn').textContent=p?`Starting this run replaces your saved game${w?` (${w})`:''}.`:'';return p}
+function beginRun(run){newGame(run);atStart=false;setSpeed(1);closeModal()}
 function nrWire(){
- nrSync();
+ nrSync();nrWarn();
  $('nr-code').oninput=e=>{const r=parseCode(e.target.value),msg=$('nr-msg');
-  if(!r){e.target.classList.add('bad');msg.className='nr-msg bad';msg.textContent='Code not recognised';$('nr-go').disabled=true;return}
+  if(!r){e.target.classList.add('bad');msg.className='nr-msg bad';msg.textContent='Code not recognised';nrGo();return}
   const t=dailyRun(dayKey(new Date()));r.daily=encodeCode(r)===encodeCode(t)?t.daily:null;nr=r;e.target.classList.remove('bad');nrSync(true)};
  $('nr-code').onblur=()=>{if(parseCode($('nr-code').value))nrSync()}; // tidy what was typed into a code
  $('nr-roll').onclick=()=>{if(nr.daily)Object.assign(nr,SET.run,{daily:null});nr.seed=randomRun().seed;nrSync()};
  $('nr-day').onclick=()=>{nr=dailyRun(dayKey(new Date()));nrSync()};
  $('nr-diff').onclick=e=>{const b=e.target.closest('button');if(b&&!nr.daily){nr.d=b.dataset.d;nrSync()}};
  $('nr-mods').onchange=e=>{const l=e.target.closest('label');if(!l||nr.daily)return;const m=l.dataset.m,on=e.target.checked;nr.m=[...MODS].filter(c=>c===m?on:nr.m.includes(c)).join('');nrSync()};
- $('nr-go').onclick=()=>{if(!nr.daily)setSetting('run',{d:nr.d,m:nr.m});newGame(nr);setSpeed(1);closeModal()};
+ $('nr-go').onclick=()=>{if(!nr.daily)setSetting('run',{d:nr.d,m:nr.m});const p=nrWarn();if(p&&cloudSave&&(p.c||sameRun(saveMeta(p.json),saveMeta(cloudSave.save))))cloudRev=cloudSave.rev;beginRun(nr)};
  $('nr-rec').onclick=()=>showModal('records');$('nr-back').onclick=()=>showModal(...nrFrom);
 }
 function shareText(s){const sc=scoreRun(s);return `Dustfall · ${s.run?encodeCode(s.run):'earlier map'} · ${s.won?'Escaped':'Signal lost'} day ${sc.day} · ${num(sc.total)} · playdustfall.github.io`}
@@ -2588,14 +2630,12 @@ function showModal(kind,msg,src){
  if(staleSave)kind='newer'; // a stale page shows nothing else: Tab to a toolbar button could open another screen and Esc would let play go on
  stopGather();modalKind=kind;const c=$('modalc');c.className='card '+(kind==='dead'||kind==='wake'?'dead':kind==='won'?'won':'');
  if(kind==='intro')c.innerHTML=`<h1>Dustfall</h1><p style="color:var(--mut)">Crash protocol · survival factory</p>
-<p>Your survey ship broke apart on re-entry and skidded across the dunes of a nameless desert world. Noon bakes the sand at 55 °C; at night it falls to −15 °C. Your suit keeps you alive — for now.</p>
-<h2>Stay alive</h2><ul><li><b>Thirst</b> drains faster in the heat. Drink water canisters with <span class="mouse-only"><kbd>Q</kbd></span><span class="touch-only">the Drink button</span>; make more by melting Ice Shards in a Condenser.</li><li><b>Suit power</b> regulates your <b>core temperature</b>. If it hits zero your body drifts toward the outside air. Recharge by standing near a Charging Pad, or with a Battery Cell (<span class="mouse-only"><kbd>E</kbd></span><span class="touch-only">the Battery button</span>).</li></ul>
-<h2>Escape</h2><ul><li>Salvage scrap from the hull, sift dust for ore, and build a powered factory. Belt finished parts into the Hub and submit them to complete each phase of the escape program, ending with the <b>Planetary Escape Beacon</b>.</li></ul>
-<p style="color:var(--mut)">You start with 4 water canisters, a spare battery and 40 scrap — enough for several minutes while you learn.</p>${CONTROLS}
-<div class="go">${hasSave()?'<button class="pri" id="m-load">Continue saved game</button><button id="m-new">New game</button>':'<button class="pri" id="m-new">Begin survival</button>'}</div>`;
+<p>Your ship broke up over a desert world.<br>Stay cool, stay hydrated, build a way out.</p>
+<div class="go">${hasSave()?'<button class="pri" id="m-load">Continue saved game</button><button id="m-new">New run</button>'
+ :`<button class="pri" id="m-go"${cloudWait?' disabled':''}>${cloudWait?'Checking for a saved game…':'Begin survival'}</button><button id="m-new">New run options</button>`}<button id="m-how">How to play</button></div>`;
  else if(kind==='newer')c.innerHTML=`<h1>Newer version saved</h1><p>This game was saved by a newer version of Dustfall. Reload the page to get it.</p><div class="go"><button class="pri" id="m-reload">Reload</button></div>`;
  else if(kind==='cloud')c.innerHTML=`<h1>Another saved game</h1><p>Your Claude account holds a different game, saved ${ago(cloudNewer.savedAt)}. Saving this one would replace it.</p><div class="go"><button class="pri" id="m-cl">Load that game</button><button id="m-ck">Keep this one</button></div>`;
- else if(kind==='help')c.innerHTML=`<h1>Field manual</h1><p>Machines output through the <b style="color:var(--acc)">yellow arrow</b>. Belts pointing into a machine feed it from any side. Anything pushed into the Hub lands in your inventory. All machines share one power grid: if demand exceeds supply, everything slows.</p><p style="color:var(--mut)">This run: ${S.run?esc(runName(S.run))+' · code '+esc(encodeCode(S.run)):'Normal · from an earlier version, no code'}</p><div class="go"><button id="m-snd">Sound: ${SET.sound?'on':'off'}</button><button id="m-mm">Minimap: ${SET.minimap?'on':'off'}</button><button id="m-lt">Status lights: ${SET.lights?'on':'off'}</button>${canHaptic()?`<button id="m-hap">Haptics: ${SET.haptics?'on':'off'}</button>`:''}</div>${CONTROLS}<div class="go"><button class="pri" id="m-close">Back to the dunes</button><button id="m-dev">Balance panel</button></div>`;
+ else if(kind==='help')c.innerHTML=`<h1>Field manual</h1><p>Machines output through the <b style="color:var(--acc)">yellow arrow</b>. Belts pointing into a machine feed it from any side. Anything pushed into the Hub lands in your inventory. All machines share one power grid: if demand exceeds supply, everything slows. Any machine can be switched off from its panel.</p>${atStart?'':`<p style="color:var(--mut)">This run: ${S.run?esc(runName(S.run))+' · code '+esc(encodeCode(S.run)):'Normal · from an earlier version, no code'}</p>`}<div class="go"><button id="m-snd">Sound: ${SET.sound?'on':'off'}</button><button id="m-mm">Minimap: ${SET.minimap?'on':'off'}</button><button id="m-lt">Status lights: ${SET.lights?'on':'off'}</button>${canHaptic()?`<button id="m-hap">Haptics: ${SET.haptics?'on':'off'}</button>`:''}</div>${BASICS}${CONTROLS}<div class="go"><button class="pri" id="m-close">${atStart?'Back':'Back to the dunes'}</button>${atStart?'':'<button id="m-dev">Balance panel</button>'}</div>`;
  else if(kind==='log')c.innerHTML=`<div class="term"><h1>MERIDIAN DEEP · ${esc(logView.head)}</h1>${logView.ns.map(n=>`<h2>Log ${n} · ${esc(LOGS[n-1].title)}</h2><p>${esc(LOGS[n-1].text)}</p>`).join('')}</div><div class="go"><button class="pri" id="m-close">Close</button></div>`;
  else if(kind==='map')c.innerHTML=`<h1>Map</h1><canvas id="bigmap"></canvas><p class="mlegend"><span><i style="background:#fff"></i>You</span><span><i style="background:#ffb347"></i>Your buildings</span><span><i style="background:#ff3c28"></i>Escape pods</span><span><i style="background:#ffe066"></i>Packs</span><span><i class="dia"></i>Marked outposts</span></p><div class="go"><button id="m-close">Close (Esc)</button></div>`;
  else if(kind==='dev')c.innerHTML=devHTML();
@@ -2609,12 +2649,14 @@ function showModal(kind,msg,src){
 <p class="nr-msg" id="nr-dd"></p>
 <h2>Modifiers</h2><div class="mods" id="nr-mods">${[...MODS].map(m=>`<label data-m="${m}"><input type="checkbox"><span><b>${RUNMODS[m].n}</b><small>${RUNMODS[m].d} · +${RUNMODS[m].score}%</small></span></label>`).join('')}</div>
 <p class="nr-msg" id="nr-pct" style="font-weight:700;color:var(--acc)"></p>
+<p class="nr-msg bad" id="nr-warn"></p>
 <div class="go"><button class="pri" id="nr-go">Begin survival</button><button id="nr-rec">Records</button><button id="nr-back">Back</button></div>`;
  else if(kind==='records')c.innerHTML=recordsHTML();
  $('modal').classList.remove('hidden');running=false;
  if(kind==='map'){mmDirty=true;drawMap($('bigmap'),meAt())}
  const n=$('m-new'),l=$('m-load'),cl=$('m-close');
  if(n)n.onclick=()=>openNewRun(['intro']);
+ const go=$('m-go'),how=$('m-how');if(go)go.onclick=()=>beginRun(randomRun());if(how)how.onclick=()=>showModal('help');
  if(kind==='run')nrWire();
  if(kind==='records')$('rec-back').onclick=()=>showModal('run');
  if(kind==='dead'||kind==='won'){const s=src||S;$('m-share').onclick=()=>shareRun(s);$('m-run').onclick=()=>openNewRun([kind,msg,src])}
@@ -2635,7 +2677,7 @@ function showModal(kind,msg,src){
  for(const b of c.querySelectorAll('[data-qch]'))b.onclick=()=>{book.ch=+b.dataset.qch;book.sel=null;bookFocus(`[data-qch="${book.ch}"]`)};
  for(const b of c.querySelectorAll('[data-claim]'))b.onclick=()=>claimFromBook(b.dataset.claim);
 }
-function closeModal(){if(modalKind==='wake')sfx('wake');const m=modalKind==='log'&&logView.after;modalKind=null;$('modal').classList.add('hidden');if(!S.dead&&!S.won)running=true;if(m)toast(m,'good')}
+function closeModal(){if(modalKind==='wake')sfx('wake');const m=modalKind==='log'&&logView.after;modalKind=null;$('modal').classList.add('hidden');if(atStart){showModal('intro');return}if(!S.dead&&!S.won)running=true;if(m)toast(m,'good')}
 
 // ================= SOUND =================
 // Every sound is made here with the Web Audio API: no audio files. Effects are short recipes in SOUNDS; the background
