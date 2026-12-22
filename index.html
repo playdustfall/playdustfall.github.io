@@ -132,6 +132,10 @@ claude-share{--claude-color:var(--txt);--claude-background:#33261d;--claude-radi
 #bigmap{display:block;width:100%;aspect-ratio:3/2;background:#000;border-radius:4px;image-rendering:pixelated}
 .mlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut)}.mlegend i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}.mlegend .dia{background:#ff8c2a;transform:rotate(45deg)}
 #goal{display:none}
+#sky{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:420px;padding:8px 12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:600;background:#1b130ee8;border-left:3px solid var(--acc);border-radius:6px;pointer-events:none;z-index:4}
+#mpanel:not(.hidden)~#sky{left:calc(330px + var(--sal));right:calc(140px + var(--sar));width:fit-content;margin:auto;transform:none}
+#sky.bad{border-color:var(--bad);color:#ff8a80}
+#main.sky #toasts{top:56px}
 #toasts{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:5}
 .toast{background:#1b130ef0;border:1px solid var(--ln);border-left:3px solid var(--acc);padding:6px 12px;border-radius:6px;font-size:12.5px;animation:tin .25s ease-out;max-width:460px}
 .toast.bad{border-left-color:var(--bad)}.toast.good{border-left-color:var(--good)}
@@ -242,13 +246,14 @@ button.tipbox{display:block;width:100%;text-align:left}
  #goal{display:block;position:absolute;z-index:4;top:8px;left:calc(8px + var(--sal));max-width:min(420px,calc(100% - 122px - var(--sal) - var(--sar)));height:40px;padding:0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font-size:12px;background:#1b130ee8;border-left:3px solid var(--acc)}
  #goal.ready{border-color:var(--good);color:var(--good);font-weight:700}
  #toasts{top:56px}
-#mpanel{left:calc(8px + var(--sal));right:calc(8px + var(--sar));top:8px;width:auto;max-height:calc(100% - 176px - var(--sab))}
+ #sky,#mpanel:not(.hidden)~#sky{top:8px;left:calc(8px + var(--sal));right:auto;margin:0;transform:none;max-width:min(420px,calc(100% - 122px - var(--sal) - var(--sar)));height:40px;line-height:40px;padding:0 10px;font-size:12px}#main.sky #goal{display:none}
+#mpanel{left:calc(8px + var(--sal));right:calc(8px + var(--sar));top:8px;width:auto;max-height:calc(100% - 176px - var(--sab))}#main.sky #mpanel{top:56px;max-height:calc(100% - 224px - var(--sab))}
  .toast{max-width:calc(100vw - 24px)}
  .card{padding:18px}.card h1{font-size:28px}
  #btn-quests .ql{display:none}#btn-quests .qi{display:inline}
 }
-@media(max-width:500px){#toasts{top:76px}} /* a wrapped toast would reach the minimap */
-@media(max-height:500px){#hb{display:flex;gap:8px;padding-top:6px}#hcats{flex:1 0 280px;margin:0;align-items:center}#hotbar{flex:0 1 332px;min-width:0}#actions{bottom:calc(68px + var(--sab))}#buildhint{bottom:calc(118px + var(--sab))}#gchip{bottom:calc(118px + var(--sab))}#mpanel{max-height:calc(100% - 128px - var(--sab))}}
+@media(max-width:500px){#toasts,#main.sky #toasts{top:76px}} /* a wrapped toast would reach the minimap */
+@media(max-height:500px){.ow{display:none}#hb{display:flex;gap:8px;padding-top:6px}#hcats{flex:1 0 280px;margin:0;align-items:center}#hotbar{flex:0 1 332px;min-width:0}#actions{bottom:calc(68px + var(--sab))}#buildhint{bottom:calc(118px + var(--sab))}#gchip{bottom:calc(118px + var(--sab))}#mpanel{max-height:calc(100% - 128px - var(--sab))}#main.sky #mpanel{max-height:calc(100% - 176px - var(--sab))}}
 @media(pointer:coarse){button{min-height:40px}.srow select{font-size:16px;min-height:40px}.speed button{min-width:40px}#mpanel [data-a="keep"]{min-width:40px}body.touch #actions b{display:none}}
 @media(prefers-reduced-motion:reduce){#side{transition:none}.qn.ready{animation:none}}
 </style>
@@ -278,6 +283,7 @@ button.tipbox{display:block;width:100%;text-align:left}
   <div id="mpanel" class="hidden"></div>
   <canvas id="mm" title="Map (N)" aria-label="Open the map" role="button"></canvas>
   <button id="goal" class="hidden"></button>
+  <div id="sky" class="hidden"></div>
   <button id="gchip" class="hidden"></button>
   <div id="actions">
    <button id="a-drink"><b>Q</b> <span class="lg">Drink water</span><span class="sm">Drink</span> <span id="c-water"></span></button>
@@ -351,13 +357,28 @@ const BAL={
  },
  repair:{range:4,rate:10,mw:6,hold:50}, // Repair Station: mends within `range` tiles at `rate` health a second for `mw` MW; one Iron Ingot per mobs.repairPer health
  light:{range:6,mw:3,avoid:4},   // Floodlight: lights `range` tiles at night for `mw` MW; each lit tile costs creatures `avoid` extra tiles to cross
- lives:{start:3,max:5,kit:{water:2,battery:1},grace:5}, // lives at the start and the most you hold; what you wake with; seconds safe from bites after waking
+ // Climate and suits (docs/specs/2026-12-22-climate-and-weather-design.md). Outside it is 20 + swing × sun(), by escape phase:
+ // 55/-15, 60/-20, 67/-27 and 75/-35 °C at noon and midnight. suits: the range each covers, worst first.
+ climate:{
+  swing:[35,40,47,55],
+  suits:[[-20,60],[-30,70],[-40,80]], // the starting suit, the Thermal Liner, the Hardshell Suit
+  drift:.012,                // °C of body temperature a second for each degree beyond the suit's range
+  back:.25,                  // °C a second back toward 37 inside it, or sheltered
+  unit:{range:3,start:60,mw:12} // Climate Unit: shelters within `range` tiles, after `start` powered seconds, for `mw` MW
+ },
+ // Weather, in seconds: one event every two days from Day 3, a dust storm then a heat wave (see weatherEvent)
+ weather:{
+  warn:45,time:90,ramp:10,   // the warning, an event, and how long one takes to build and to fade
+  heat:[5,15],heatThirst:1.6, // a heat wave: °C added in Phase 1 and the day after it, °C added later; thirst × while it lasts, outdoors
+  stormHp:1,sight:3,hubRange:3 // a dust storm: Health lost a second outdoors, tiles you see, how near the Hub shelters you
+ },
+ lives:{start:3,max:5,kit:{water:2,battery:1},grace:5,shelter:60}, // lives at the start and the most you hold; what you wake with; seconds safe from bites, and from heat, cold and dust, after waking
  upgrades:{                     // machine upgrades, done in place from the machine's panel. tier: escape phases done first
   mk1:{speed:1,power:1},
   mk2:{speed:2,power:1.5,tier:1,cost:{gear_motor:2,titanium_plate:4}},
   mk3:{speed:3,power:2,tier:2,cost:{gear_motor:2,titanium_plate:4,circuit:2,crystal:3}}
  },
- gear:{drill:.5,armor:.6,liner:.7,medkit:50}, // carried gear: drill ×gather time, armor ×bite damage, liner ×suit drain; a Medkit's Health
+ gear:{drill:.5,armor:.6,liner:.7,medkit:50}, // carried gear: drill ×gather time, armor ×bite damage, liner (and Hardshell Suit) ×suit drain; a Medkit's Health
  crystalChance:.02,             // share of sifts, by hand or Auto-Sifter, that turn up a Xeno Crystal
  wreck:{pod_core:1,crystal:2,scrap:15,titanium_ore:6}, // what opening a derelict escape pod gives
  hullScrap:1,                   // share of each hull and debris tile's scrap a new map keeps (Scarce scrap: 0.6)
@@ -368,7 +389,7 @@ const BAL={
  dayLength:360                  // seconds for a full day/night cycle
 };
 const BAL0=JSON.parse(JSON.stringify(BAL)); // the untouched numbers: applyRun starts every run from these
-const TILE=32,STEP=0.05,DAY=BAL.dayLength,BELT_SPEED=BAL.beltSpeed,GAP=0.34,REGROW=75,SAVE_KEY='dustfall_save_v1',SAVE_V=10;
+const TILE=32,STEP=0.05,DAY=BAL.dayLength,BELT_SPEED=BAL.beltSpeed,GAP=0.34,REGROW=75,SAVE_KEY='dustfall_save_v1',SAVE_V=11;
 let W=60,H=40; // the map's size, set per game by setMapSize: 90×60 for new games, 60×40 for saves from before
 const DX=[1,0,-1,0],DY=[0,1,0,-1];
 const T_SAND=0,T_ROCK=1,T_HULL=2,T_IRON=3,T_COPPER=4,T_SILICA=5,T_ICE=6,T_PLANT=7,T_DEBRIS=8,T_SCORCH=9,T_TITANIUM=10,T_WRECK=11,T_RUIN=12,T_FLOOR=13,T_LOOT=14,T_TERM=15,T_BURROW=16;
@@ -383,7 +404,7 @@ const ITEMS={
  circuit:{n:'Circuit Board',c:'#36c37a'},frame:{n:'Reinforced Frame',c:'#5f7088'},solar_cell:{n:'Solar Cell',c:'#4f6ef0'},
  quantum:{n:'Quantum Transmitter',c:'#c68bff'},pistol:{n:'Scrap Pistol',c:'#8a8f99'},rounds:{n:'Rounds',c:'#d9b46a'},
  titanium_ore:{n:'Titanium Ore',c:'#6f86a0'},titanium_ingot:{n:'Titanium Ingot',c:'#b8c8d8'},titanium_plate:{n:'Titanium Plate',c:'#d6e2ee'},gear_motor:{n:'Gear Motor',c:'#c9a46a'},
- drill:{n:'Titanium Drill',c:'#9fd0ff'},armor:{n:'Armor Plating',c:'#8fa3b8'},liner:{n:'Thermal Liner',c:'#ff9f6a'},medkit:{n:'Medkit',c:'#ff6a7a'},crystal:{n:'Xeno Crystal',c:'#7ef0d8'},pod_core:{n:'Pod Core',c:'#ff7a5c'}
+ drill:{n:'Titanium Drill',c:'#9fd0ff'},armor:{n:'Armor Plating',c:'#8fa3b8'},liner:{n:'Thermal Liner',c:'#ff9f6a'},hardshell:{n:'Hardshell Suit',c:'#d6dde6'},medkit:{n:'Medkit',c:'#ff6a7a'},crystal:{n:'Xeno Crystal',c:'#7ef0d8'},pod_core:{n:'Pod Core',c:'#ff7a5c'}
 };
 const RECIPES={
  water:{n:'Melt Ice',in:{ice:1},out:{water:1},t:3,m:'condenser',hand:true,ht:5},
@@ -407,6 +428,7 @@ const RECIPES={
  drill:{n:'Titanium Drill',in:{titanium_ingot:4,gear_motor:1},out:{drill:1},t:10,m:'assembler',hand:true,tier:1},
  armor:{n:'Armor Plating',in:{titanium_plate:6,iron_plate:4},out:{armor:1},t:10,m:'assembler',hand:true,tier:1},
  liner:{n:'Thermal Liner',in:{titanium_plate:2,circuit:2,glass:4},out:{liner:1},t:10,m:'assembler',hand:true,tier:2},
+ hardshell:{n:'Hardshell Suit',in:{titanium_plate:6,circuit:4,solar_cell:4},out:{hardshell:1},t:10,m:'assembler',hand:true,tier:3,cl:1}, // cl: only in games with the climate rules
  medkit:{n:'Medkit',in:{biomass:3,water:1,glass:1},out:{medkit:1},t:4,m:'assembler',hand:true},
  sift:{n:'Sift Regolith',in:{dust:1},out:'SIFT',t:2,m:'sifter',hand:true,ht:1.2},
  grow:{n:'Grow Biomass',in:{water:1,dust:2},out:{biomass:4},t:8,m:'planter'},
@@ -422,6 +444,7 @@ const BUILD={
  condenser:{n:'Condenser',cost:{scrap:12,copper_ore:3},tier:0,power:4,recipes:['water'],desc:'Melts Ice Shards into drinkable Water Canisters.'},
  smelter:{n:'Smelter',cost:{scrap:20,iron_ore:5},tier:0,power:6,recipes:['iron_ingot','copper_ingot','recycle','glass','titanium_ingot'],desc:'Refines ore into ingots and silica into glass. Auto-selects a recipe from the first item it receives.'},
  charger:{n:'Suit Charging Pad',cost:{scrap:10,copper_ore:4},tier:0,power:8,desc:'Recharges your Suit Power while you stand within '+BAL.walk.padRange+' tiles and the grid has power. Essential for surviving the night.'},
+ climate:{n:'Climate Unit',cost:{iron_plate:8,copper_wire:8,glass:4},tier:1,cl:1,power:BAL.climate.unit.mw,desc:`Keeps you safe from heat, cold and dust storms within ${BAL.climate.unit.range} tiles. Needs ${BAL.climate.unit.start} s of power to start up; after that it draws power only while you need it.`},
  splitter:{n:'Smart Splitter',cost:{iron_ingot:4,copper_ingot:2},tier:1,desc:'Items enter from behind and leave left, front or right. Set each side to Any, one item, Overflow or Off: an item goes to a side set to it, otherwise to an Any side, and Overflow takes what nothing else can.'},
  tunnel:{n:'Belt Tunnel',cost:{iron_ingot:3,copper_ingot:1},tier:1,desc:'Carries a belt line under anything: belts, machines, walls, rock. Place two facing the same way with up to 4 tiles between them; the back one is the entrance, the front one the exit.'},
  outlet:{n:'Hub Outlet',cost:{iron_ingot:4,copper_ingot:2},tier:1,desc:'Starts a belt line from your inventory. Pick an item and an amount to keep: within 2 tiles of the Hub, it sends that item onto the tile in front while you hold more than that amount.'},
@@ -432,7 +455,7 @@ const BUILD={
  gunturret:{n:'Gun Turret',cost:{iron_plate:8,copper_wire:4},tier:1,desc:`Fires at the nearest creature within ${BAL.mobs.gun.range} tiles: ${BAL.mobs.gun.dmg} damage every ${BAL.mobs.gun.every} s, one Round a shot. Needs no power. Holds ${BAL.mobs.gun.hold} Rounds: belt them in or load them by hand.`},
  repairst:{n:'Repair Station',cost:{iron_plate:6,copper_wire:6},tier:1,power:BAL.repair.mw,desc:`Mends damaged and offline machines within ${BAL.repair.range} tiles, worst first, ${BAL.repair.rate} health a second, for one Iron Ingot per ${BAL.mobs.repairPer} health. Holds ${BAL.repair.hold} Iron Ingots. Walls and gates are left to you.`},
  miner:{n:'Auto-Miner',cost:{iron_ingot:10,scrap:10},tier:1,power:6,desc:`On an ore node: extracts that ore. On open sand: digs Regolith Dust. 1 item every ${BAL.minerTime} s.`},
- assembler:{n:'Assembler',cost:{iron_ingot:12,copper_ingot:6},tier:1,power:10,recipes:['iron_plate','copper_wire','battery','circuit','frame','solar_cell','quantum','pistol','rounds','titanium_plate','gear_motor','drill','armor','liner','medkit','scrap_iron'],desc:'Combines parts into components. Choose a recipe after placing.'},
+ assembler:{n:'Assembler',cost:{iron_ingot:12,copper_ingot:6},tier:1,power:10,recipes:['iron_plate','copper_wire','battery','circuit','frame','solar_cell','quantum','pistol','rounds','titanium_plate','gear_motor','drill','armor','liner','medkit','scrap_iron','hardshell'],desc:'Combines parts into components. Choose a recipe after placing.'},
  sifter:{n:'Auto-Sifter',cost:{iron_ingot:8,scrap:10},tier:1,power:4,recipes:['sift'],desc:'Shakes Regolith Dust into random ore: iron, copper, silica, ice and the odd scrap.'},
  turret:{n:'Arc Turret',cost:{iron_ingot:10,copper_ingot:5},tier:1,power:BAL.mobs.turret.mw,desc:`Zaps the nearest creature within ${BAL.mobs.turret.range} tiles for ${BAL.mobs.turret.dmg} damage every ${BAL.mobs.turret.every} s. Draws power only while it has a target, and lights its whole range.`},
  solar:{n:'Solar Panel',cost:{iron_plate:5,glass:4,copper_wire:6},tier:2,gen:BAL.solarMW,desc:`Up to ${BAL.solarMW} MW in sunlight, nothing at night. No fuel needed.`},
@@ -448,7 +471,7 @@ const BUILD={
  grower:{n:'Crystal Grower',cost:{titanium_plate:4,glass:4,circuit:2},bp:'grower',power:12,recipes:['grow_crystal'],desc:'Grows a Xeno Crystal from Regolith Dust and a Circuit Board.'},
  hub:{n:'Crash Pod Hub',tier:99,desc:'The surviving core of your ship. Anything belted or pushed into it goes straight to your inventory. Escape program parts are submitted here.'}
 };
-const HOTBAR=['conveyor','burner','condenser','smelter','charger','crate','wall','miner','assembler','sifter','splitter','turret','solar','bank','planter','clonepod','beacon','survey','deepdrill','medstation','reclaimer','grower','tunnel','outlet','gate','gunturret','floodlight','repairst']; // blueprints show once found
+const HOTBAR=['conveyor','burner','condenser','smelter','charger','crate','wall','miner','assembler','sifter','splitter','turret','solar','bank','climate','planter','clonepod','beacon','survey','deepdrill','medstation','reclaimer','grower','tunnel','outlet','gate','gunturret','floodlight','repairst']; // blueprints show once found
 // Number keys: Shift opens a tab, a number alone picks a slot in the open one. Read by the key's position, since Shift+1 types "!"
 // and some keyboards need Shift for digits; a number pad must type a digit, or it is moving the cursor.
 const hotKey=e=>{const m=/^(Digit|Numpad)([1-9])$/.exec(e.code);return !m||m[1]==='Numpad'&&!/^[1-9]$/.test(e.key)?null:m[1]==='Digit'&&e.shiftKey?{n:m[2]-1,tab:true}:{n:m[2]-1}};
@@ -457,13 +480,13 @@ const IGROUPS=[
  {g:'raw',n:'Raw',items:['scrap','dust','biomass','iron_ore','copper_ore','silica','ice','titanium_ore']},
  {g:'refined',n:'Refined',items:['iron_ingot','copper_ingot','glass','titanium_ingot']},
  {g:'parts',n:'Parts',items:['iron_plate','copper_wire','titanium_plate','gear_motor','circuit','frame','solar_cell','quantum']},
- {g:'gear',n:'Gear & supplies',items:['water','battery','medkit','rounds','pistol','drill','armor','liner']},
+ {g:'gear',n:'Gear & supplies',items:['water','battery','medkit','rounds','pistol','drill','armor','liner','hardshell']},
  {g:'rare',n:'Rare',items:['crystal','pod_core']}];
-const ONCE=new Set(['pistol','drill','armor','liner']); // gear that does nothing twice: its recipe hides while you carry or queue one
+const ONCE=new Set(['pistol','drill','armor','liner','hardshell']); // gear that does nothing twice: its recipe hides while you carry or queue one
 // The hotbar's categories. Each lists its buildings in HOTBAR order; every HOTBAR building is in one.
 const CATS=[
  {c:'belts',n:'Belts',b:['conveyor','crate','splitter','tunnel','outlet']},
- {c:'power',n:'Power',b:['burner','charger','solar','bank']},
+ {c:'power',n:'Power',b:['burner','charger','solar','bank','climate']},
  {c:'gather',n:'Gather',b:['miner','sifter','planter','deepdrill','reclaimer']},
  {c:'make',n:'Make',b:['condenser','smelter','assembler','grower']},
  {c:'defend',n:'Defend',b:['wall','turret','medstation','gate','gunturret','floodlight','repairst']},
@@ -499,9 +522,9 @@ const LOGS=[
  {n:16,src:'pod',title:"For whoever comes next",text:"Varga, last entry, left in an empty pod. I couldn't finish the mast alone. If you're reading this you came down like we did. A pod's reactor core can drive a beacon if you feed it enough power. Build it, light it, and get off this rock for all of us."}
 ];
 const PHASES=[
- {n:'Phase 1 · Distress Ping',d:'Patch the Hub transmitter so a ping can reach orbit.',req:BAL.phases[0],unlock:'Auto-Miner, Assembler, Auto-Sifter, Smart Splitter, Arc Turret, titanium parts, Scrap from Iron recipe, Mk II machine upgrades, Titanium Drill, Armor Plating'},
+ {n:'Phase 1 · Distress Ping',d:'Patch the Hub transmitter so a ping can reach orbit.',req:BAL.phases[0],unlock:'Auto-Miner, Assembler, Auto-Sifter, Smart Splitter, Arc Turret, titanium parts, Scrap from Iron recipe, Mk II machine upgrades, Titanium Drill, Armor Plating',cl:'Climate Unit'},
  {n:'Phase 2 · Orbital Relay',d:'Build a relay mast to hold a link with the rescue fleet.',req:BAL.phases[1],unlock:'Solar Panel, Battery Bank, Hydro Planter, Clone Pod, Circuit Board, Reinforced Frame and Solar Cell recipes, Mk III machine upgrades, Thermal Liner'},
- {n:'Phase 3 · Uplink Array',d:'Power the uplink array for a full beacon handshake.',req:BAL.phases[2],unlock:'Quantum Transmitter recipe, Escape Beacon'},
+ {n:'Phase 3 · Uplink Array',d:'Power the uplink array for a full beacon handshake.',req:BAL.phases[2],unlock:'Quantum Transmitter recipe, Escape Beacon',cl:'Hardshell Suit'},
  {n:'Phase 4 · Planetary Escape Beacon',d:`Build the Escape Beacon and hold ${BAL.beacon.power} MW for ${BAL.beacon.chargeTime} seconds.`,req:null}
 ];
 
@@ -515,7 +538,7 @@ const handedAll=ph=>Object.keys(BAL.phases[ph]).reduce((t,k)=>t+handed(ph,k),0);
 // The quest book. One row per quest: t title, g goal, d how-to, n target, p() progress toward n,
 // needs = ids that must be done first (listed earlier), main = the chapter's main line, pay = reward.
 // Rewards are supplies only, never phase parts. `node check.js` prints the totals; they must match
-// docs/specs/2026-12-10-quest-book-design.md (235 scrap, 12 batteries, 22 water, 8 ice, 46 biomass).
+// docs/specs/2026-12-10-quest-book-design.md (240 scrap, 14 batteries, 30 water, 8 ice, 66 biomass). cl: only in games with the climate rules.
 const QUESTS=[
  {id:'salvage',ch:0,main:1,t:'Salvage the hull',g:'Salvage 15 Scrap Metal',d:'Tap the grey ship hull.',n:15,p:()=>S.stats.scrap,needs:[],pay:{scrap:10}},
  {id:'drink',ch:0,t:'Drink up',g:'Drink a Water Canister',d:'Use Drink (Q) once thirst starts to fall.',n:1,p:()=>S.stats.drunk,needs:[],pay:{ice:3}},
@@ -537,11 +560,14 @@ const QUESTS=[
  {id:'day4',ch:1,t:'Three days in',g:'Reach Day 4',d:'Live through three nights.',n:4,p:dayNum,needs:['sifter'],pay:{scrap:10}},
  {id:'belts30',ch:1,t:'Belt network',g:'Have 30 conveyor belts',d:'Drag to lay a line of belts.',n:30,p:()=>count('conveyor'),needs:['assembler'],pay:{scrap:5}},
  {id:'hub100',ch:1,main:1,t:'Conveyor economy',g:'Send 100 items into the Hub',d:'Belt finished parts straight into the Hub.',n:100,p:()=>S.stats.hub,needs:['assembler'],pay:{scrap:10}},
+ {id:'coolspot',ch:1,cl:1,t:'Cool spot',g:'Build a Climate Unit',d:'It starts up in 60 s of power, then keeps heat, cold and dust off anyone within 3 tiles.',n:1,p:()=>count('climate'),needs:['hub100'],pay:{water:3}},
+ {id:'storm',ch:1,cl:1,t:'Ride it out',g:'Live through a dust storm',d:'Stay within 3 tiles of the Hub or a working Climate Unit until it passes.',n:1,p:()=>S.stats.storms||0,needs:['day4'],pay:{scrap:5}},
  {id:'half2',ch:1,main:1,t:'Halfway to orbit',g:'Hand in half the Relay parts',d:'Submit plates, wire and glass at the Hub as they arrive.',n:Object.values(BAL.phases[1]).reduce((a,b)=>a+b,0)/2,p:()=>handedAll(1),needs:['hub100'],pay:{scrap:10}},
  {id:'phase2',ch:1,main:1,t:'Orbital relay',g:'Finish Phase 2',d:'Submit the Phase 2 parts at the Hub.',n:1,p:()=>S.phase>=2?1:0,needs:['half2'],pay:{scrap:10,battery:3}},
  {id:'solar',ch:2,main:1,t:'Sunpower',g:'Build a Solar Panel',d:'Free power in daylight, nothing at night.',n:1,p:()=>count('solar'),needs:['phase2'],pay:{scrap:5}},
  {id:'planter',ch:2,t:'Greenhouse',g:'Build a Hydro Planter',d:'It grows Biomass from Water and Dust, so burners never run dry.',n:1,p:()=>count('planter'),needs:['phase2'],pay:{water:10}},
  {id:'day8',ch:2,t:'One week',g:'Reach Day 8',d:'Live through a week on the planet.',n:8,p:dayNum,needs:['phase2'],pay:{scrap:10}},
+ {id:'dressed',ch:2,cl:1,t:'Dressed for it',g:'Make a Thermal Liner',d:'It covers -30 to 70 °C, enough for a normal day in Phase 3.',n:1,p:()=>inv('liner')+inv('hardshell'),needs:['phase2'],pay:{water:5}},
  {id:'solar6',ch:2,t:'Solar farm',g:'Have 6 Solar Panels',d:'Solar carries the daytime load; burners cover the night.',n:6,p:()=>count('solar'),needs:['solar'],pay:{scrap:10}},
  {id:'bank',ch:2,t:'Store the sun',g:'Build a Battery Bank',d:'It saves spare power for the night.',n:1,p:()=>count('bank'),needs:['solar6'],pay:{biomass:20}},
  {id:'grid100',ch:2,t:'Hundred megawatts',g:'Reach 100 MW of grid power',d:'Burners and solar both count.',n:100,p:()=>S.pw.cap,needs:['solar'],pay:{scrap:15}},
@@ -551,9 +577,70 @@ const QUESTS=[
  {id:'phase3',ch:2,main:1,t:'Uplink array',g:'Finish Phase 3',d:'Submit the Phase 3 parts at the Hub.',n:1,p:()=>S.phase>=3?1:0,needs:['circuits','frames'],pay:{scrap:20,battery:3}},
  {id:'quantum',ch:3,main:1,t:'Quantum leap',g:'Make a Quantum Transmitter',d:'2 circuits, 2 solar cells and a frame in an assembler.',n:1,p:()=>inv('quantum')+count('beacon'),needs:['phase3'],pay:{scrap:10}},
  {id:'grid150',ch:3,t:'Beacon-grade power',g:'Reach 150 MW of grid power',d:'The beacon alone draws 120 MW while it charges.',n:150,p:()=>S.pw.cap,needs:['phase3'],pay:{biomass:20}},
+ {id:'hardshell',ch:3,cl:1,t:'Hardshell',g:'Make a Hardshell Suit',d:'It covers -40 to 80 °C, enough for a normal day in Phase 4.',n:1,p:()=>inv('hardshell'),needs:['phase3'],pay:{battery:2}},
  {id:'beacon',ch:3,main:1,t:'Raise the beacon',g:'Build the Escape Beacon',d:'It needs full power until it charges.',n:1,p:()=>count('beacon'),needs:['quantum'],pay:{battery:3,water:10}},
  {id:'rescue',ch:3,main:1,t:'Rescue',g:'Charge the beacon',d:'Keep the grid at full power until the charge reaches 100%.',n:100,p:()=>{const b=S.buildings.find(o=>o.type==='beacon');return S.won?100:b?Math.floor(b.charge*100):0},needs:['beacon'],pay:{}}
 ];
+
+// ================= CLIMATE =================
+// Heat, cold and suits (docs/specs/2026-12-22-climate-and-weather-design.md). S.climate marks a game with these rules; one
+// started before them keeps the old: 55/-15 °C in every phase, and any suit power holds you at 37.
+const envTemp=()=>S.climate?20+BAL.climate.swing[Math.min(S.phase,3)]*sun()+heatWave():20+35*sun(); // 35 stays written out: Easy scales swing on every load
+const suitRange=()=>BAL.climate.suits[inv('hardshell')?2:inv('liner')?1:0];
+const rangeText=()=>suitRange().join(' to ')+' °C';
+// A phase's midnight and noon, the lightest suit that covers both (0 the starting suit), and what finishing the phase before it tells you
+const phaseTemps=ph=>{const w=BAL.climate.swing[Math.min(ph,3)];return [20-w,20+w]};
+const suitFor=ph=>{const [a,b]=phaseTemps(ph);return BAL.climate.suits.findIndex(([lo,hi])=>lo<=a&&hi>=b)};
+const itemList=()=>Object.keys(ITEMS).filter(k=>S.climate||!(RECIPES[k]&&RECIPES[k].cl)); // what splitters and outlets offer
+const SUITS=['starting suit','Thermal Liner','Hardshell Suit'];
+const covered=ph=>{const [a,b]=phaseTemps(ph),[lo,hi]=suitRange();return lo<=a&&hi>=b};
+const unlocks=P=>P.unlock+(S.climate&&P.cl?', '+P.cl:'');
+function climateNote(){
+ if(S.phase===1)return 'Heat waves get worse from here. Build a Climate Unit within a day.';
+ const [a,b]=phaseTemps(S.phase).map(Math.round);
+ return `Phase ${S.phase+1} is harsher: ${b} °C at noon, ${a} °C at midnight. Your suit covers ${rangeText()}.${covered(S.phase)?'':` Make a ${SUITS[suitFor(S.phase)]}.`}`}
+// How far the outside is beyond your suit: above 0 too hot, below 0 too cold, 0 covered.
+const beyondSuit=()=>{const e=envTemp(),[lo,hi]=suitRange();return e>hi?e-hi:e<lo?e-lo:0};
+// Shelter from heat and cold, 0 to 1: a working Climate Unit beside you (as fast as the grid can supply it), the minute after waking
+// (S.recover: your suit lies in the pack where you fell), or god mode.
+const shelter=()=>S.god||S.recover>0?1:S.buildings.some(b=>b.type==='climate'&&b.on)?S.pw.sat:0;
+// Whether a Climate Unit has anything to do for you
+const climateNeed=()=>{const e=envTemp();return e>30||e<10||stormOn()||S.M.suit<=0||Math.abs(S.M.core-37)>.05};
+// Weather event n, on one of days 3+2n and 4+2n: a dust storm when n is even, starting between 07:00 and 17:00, else a heat wave from
+// 09:00. All of it comes from the map's seed and the clock: nothing is saved, and a map code always has the same weather.
+function weatherEvent(n){
+ const r=mulberry32(((S.seed^0x57a7)+n*7919)>>>0),day=2+2*n+(r()<.5?1:0),storm=n%2===0,t0=(day+(storm?1+r()*10:3)/24-.04)*DAY;
+ return {n,storm,t0,t1:t0+BAL.weather.time}}
+// What's blowing, or on its way: an event with on, and left, the seconds until it ends (or starts). Else null.
+function weatherAt(t=S.time){
+ if(!S.climate)return null;
+ for(const u of [t,t+BAL.weather.warn]){const n=Math.floor((Math.floor(u/DAY+.04)-2)/2);if(n<0)continue;
+  const e=weatherEvent(n),on=t>=e.t0;if(t<e.t1&&t>=e.t0-BAL.weather.warn)return {...e,on,left:(on?e.t1:e.t0)-t}}
+ return null}
+const stormOn=()=>{const w=weatherAt();return !!w&&w.on&&w.storm};
+const heatOn=()=>{const w=weatherAt();return !!w&&w.on&&!w.storm};
+const wxFade=w=>clamp(Math.min(S.time-w.t0,w.t1-S.time)/BAL.weather.ramp,0,1); // 0 to 1 as it builds, back to 0 as it fades
+// °C a heat wave adds at its height. One that starts in Phase 1, or within a day of finishing it, stays mild: nobody could have built a Climate Unit yet.
+const waveHeat=w=>BAL.weather.heat[S.p1At==null||w.t0<S.p1At+DAY?0:1];
+function heatWave(){const w=weatherAt();return w&&w.on&&!w.storm?waveHeat(w)*wxFade(w):0} // °C it adds now
+const waveBeats=w=>!w.storm&&phaseTemps(S.phase)[1]+waveHeat(w)>suitRange()[1]; // at noon, halfway through, it passes what your suit covers
+const sunPower=()=>stormOn()?0:Math.max(0,sun());             // what Solar Panels get
+const dustSafe=()=>shelter()>0||inReach(S.hub.x,S.hub.y,BAL.weather.hubRange);
+// The line at the top of the map, most urgent first: {t, bad}, or null when the sky has nothing to say.
+const mmss=s=>{s=Math.ceil(s);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+function skyLine(){
+ if(!S.climate)return null;
+ if(S.recover>0)return {t:`Safe for ${mmss(S.recover)} after waking`};
+ const w=weatherAt(),on=!!w&&w.on,left=w?mmss(w.left):'',e=envTemp(),[lo,hi]=suitRange(),sh=shelter()>0,o=sh?0:beyondSuit();
+ const deg=o>0?Math.max(hi+1,Math.round(e)):Math.min(lo-1,Math.round(e)); // never "60°, suit to 60°"
+ if(on&&w.storm&&!dustSafe())return {t:`Dust storm ${left} · find shelter`,bad:true};
+ if(on&&!w.storm&&!sh&&S.M.suit<=0)return {t:`Heat wave ${left} · suit has no power`,bad:true};
+ if(on&&!w.storm&&o>0)return {t:`Heat wave ${left} · ${deg}°, suit to ${hi}°`,bad:true};
+ if(o)return {t:o>0?`Too hot: ${deg}°, suit covers to ${hi}°`:`Too cold: ${deg}°, suit covers to ${lo}°`,bad:true};
+ if(on&&!sh&&w.left>BAL.weather.time/2&&waveBeats(w))return {t:`Heat wave ${left} · suit won't hold`,bad:true}; // covered now, not for long
+ if(on)return {t:w.storm?`Dust storm ${left} · sheltered`:`Heat wave ${left} · ${sh?'sheltered':'your suit holds'}`};
+ return w?{t:w.storm?`Dust storm in ${left} · find shelter`:`Heat wave in ${left} · ${waveBeats(w)?"suit won't hold":'stock water'}`}:null}
+const stormFade=()=>{const w=weatherAt();return w&&w.on&&w.storm?wxFade(w):0};
 
 // ================= UTIL =================
 const $=id=>document.getElementById(id);
@@ -793,6 +880,7 @@ const ICONS={
  armor:(g,c)=>{g.beginPath();g.moveTo(8,1.5);g.lineTo(14,3.5);g.lineTo(13.5,9);g.quadraticCurveTo(12,13,8,15);g.quadraticCurveTo(4,13,2.5,9);g.lineTo(2,3.5);g.closePath();ifill(g,c);
   idots(g,'#3a4350',4,4.5,11,4.5);ishine(g,5,5.5,1.2,5)},
  liner:(g,c)=>{ibox(g,'#c96a44',2,8,12,6,1);ibox(g,c,3,5,10,5,1);for(const x of [5,8,11])iline(g,'#ff4d3d',.8,x,4,x-1,2.5,x,1)},
+ hardshell:(g,c)=>{icirc(g,c,8,4.5,3);ibox(g,c,3.5,7,9,7.5,2);ibox(g,'#2e7aa0',6,3.5,4,2,.8);iline(g,'#ff9b3d',1,4.5,10.5,11.5,10.5);ishine(g,5,8,1.2,1.6)},
  medkit:(g,c)=>{ibox(g,'#9aa0a8',6,2,4,3,.6);ibox(g,'#f2f2f2',2,4,12,10,1.5);g.fillStyle=c;g.fillRect(7,6,2,6);g.fillRect(5,8,6,2)},
  crystal:(g,c)=>{ipoly(g,c,4.5,15,3,8.5,5,4.5,7,8.5,7,15);ipoly(g,c,7,15,6,6,9,1,11.5,6,10.5,15);ipoly(g,c,10.5,15,10.5,9.5,12.5,6.5,14.5,10,13.5,15);
   iline(g,'rgba(255,255,255,.7)',.6,9,2.5,8.5,13)},
@@ -909,6 +997,11 @@ function drawB(g,type,px,py,dir,b,tm){
   g.fillStyle='#c9ced6';g.beginPath();g.ellipse(cx,py+8,7,3,-.4,0,7);g.fill();g.fillStyle=`rgba(255,180,70,${.5+.5*Math.sin(tm*3)})`;g.beginPath();g.arc(cx,py+5,2,0,7);g.fill();break}
  case 'deepdrill':{box('#3e4a58','#1c232b');g.save();g.translate(cx,cy+1);g.rotate(on?tm*8:0);g.fillStyle='#9fb4c8';for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.fillRect(-2,-11,4,9)}g.restore();
   g.fillStyle='#d6e2ee';g.beginPath();g.arc(cx,cy+1,3.5,0,7);g.fill();break}
+ case 'climate':{box('#4d6670','#22323a');const c=b?b.charge:1;g.fillStyle='#1c2a30';g.beginPath();g.arc(cx,cy,10,0,7);g.fill();
+  g.save();g.translate(cx,cy);g.rotate(on?tm*9:0);g.fillStyle=on?'#dff6ff':'#8fa6b0';for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.ellipse(0,-5,2.4,4.6,.5,0,7);g.fill()}g.restore();
+  g.fillStyle='#ff9b3d';g.beginPath();g.arc(cx,cy,2,0,7);g.fill();
+  if(on){g.strokeStyle=`rgba(150,225,255,${1-tm*.8%1})`;g.lineWidth=2;g.beginPath();g.arc(cx,cy,11+(tm*.8%1)*8,0,7);g.stroke()}
+  if(c<1){g.fillStyle='#1a120c';g.fillRect(px+4,py+28,24,3);g.fillStyle='#ffb347';g.fillRect(px+4,py+28,24*c,3)}break}
  case 'medstation':{box('#d8dde3','#7d858f');g.fillStyle=on?'#ff4a5a':'#c0505a';g.fillRect(cx-2.5,py+8,5,16);g.fillRect(cx-8,cy-2.5,16,5);break}
  case 'reclaimer':{box('#355a72','#18303f');const f=b&&b.crafting?clamp(b.prog,0,1):0;g.fillStyle='rgba(160,220,255,.3)';rr(g,px+9,py+6,14,20,6);g.fill();
   g.fillStyle='#3a9cff';g.fillRect(px+10,py+25-18*f,12,18*f);g.strokeStyle='rgba(220,245,255,.8)';g.lineWidth=1;rr(g,px+9,py+6,14,20,6);g.stroke();break}
@@ -926,15 +1019,15 @@ function drawB(g,type,px,py,dir,b,tm){
 // Difficulty and modifiers (docs/specs/2026-12-13-runs-and-scoring-design.md). f multiplies BAL numbers, named by path
 // ('*' is every key); set overwrites them. score is the share of the run's score multiplier, in whole percents.
 const RUNMODS={
- E:{n:'Easy',score:75,d:'Drains ×0.75, half the creatures, parts ×0.75, 5 lives',
-  f:{'thirstDrain.*':.75,'suitDrain.*':.75,'mobs.nights.*.0':.5,'mobs.nights.*.1':.5,'mobs.nights.*.3':.5,'phases.*.*':.75,'beacon.cost.*':.75},set:{'lives.start':5}},
+ E:{n:'Easy',score:75,d:'Drains ×0.75, half the creatures, parts ×0.75, milder weather, 5 lives',
+  f:{'climate.swing.*':.85,'thirstDrain.*':.75,'suitDrain.*':.75,'mobs.nights.*.0':.5,'mobs.nights.*.1':.5,'mobs.nights.*.3':.5,'phases.*.*':.75,'beacon.cost.*':.75},set:{'lives.start':5,'weather.heat.0':3,'weather.heat.1':8,'weather.stormHp':.5}},
  N:{n:'Normal',score:100,d:'The standard game'},
- H:{n:'Hard',score:150,d:'Drains ×1.25, creatures ×1.5 and tougher, parts ×1.25, 2 lives',
-  f:{'thirstDrain.*':1.25,'suitDrain.*':1.25,'mobs.nights.*.0':1.5,'mobs.nights.*.1':1.5,'mobs.nights.*.3':1.5,'mobs.nights.*.2':1.25,'phases.*.*':1.25,'beacon.cost.*':1.25},set:{'lives.start':2}},
+ H:{n:'Hard',score:150,d:'Drains ×1.25, creatures ×1.5 and tougher, parts ×1.25, harsher weather, 2 lives',
+  f:{'thirstDrain.*':1.25,'suitDrain.*':1.25,'mobs.nights.*.0':1.5,'mobs.nights.*.1':1.5,'mobs.nights.*.3':1.5,'mobs.nights.*.2':1.25,'phases.*.*':1.25,'beacon.cost.*':1.25},set:{'lives.start':2,'weather.heat.0':7,'weather.heat.1':20,'weather.stormHp':1.25}},
  S:{n:'Scorching days',score:15,d:'Thirst at peak heat ×1.6',f:{'thirstDrain.1':1.6}},
  C:{n:'Scarce scrap',score:20,d:'Hull, debris and pod scrap ×0.6',f:{hullScrap:.6,'wreck.scrap':.6}},
  U:{n:'Creature surge',score:25,d:'Creatures ×1.5, from the first night',f:{'mobs.nights.*.0':1.5,'mobs.nights.*.1':1.5,'mobs.nights.*.3':1.5},set:{'mobs.quietNights':0}},
- D:{n:'Dust storms',score:15,d:'Solar ×0.5, sight 7 → 5 tiles',f:{solarMW:.5},set:{'walk.sight':5}},
+ D:{n:'Dust haze',score:15,d:'Solar ×0.5, sight 7 → 5 tiles',f:{solarMW:.5},set:{'walk.sight':5}},
  W:{n:'Weak suit',score:15,d:'Suit drain ×1.4, charging ×0.7',f:{'suitDrain.*':1.4,chargeRate:.7}},
  F:{n:'Fragile factory',score:15,d:'Building health ×0.6',f:{'mobs.buildHp.*':.6}}
 };
@@ -1012,7 +1105,7 @@ function newGame(run=randomRun()){
  trReset();
  applyRun(run);setMapSize(90,60);
  const seed=run.seed,m=genMap(seed);scaleScrap(m);
- S={v:SAVE_V,id:Math.random().toString(36).slice(2,10),run,w:W,h:H,seed,time:0,speed:1,terr:m.terr,res:m.res,buildings:[],nextId:1,
+ S={v:SAVE_V,climate:1,id:Math.random().toString(36).slice(2,10),run,w:W,h:H,seed,time:0,speed:1,terr:m.terr,res:m.res,buildings:[],nextId:1,
   inv:{scrap:40,water:4,battery:1,biomass:10,dust:6,iron_ore:6,copper_ore:5,ice:3},
   M:{thirst:100,suit:100,core:37,collapse:0},phase:0,submitted:{},handQ:[],handProg:0,
   stats:{scrap:0,sifted:0,crafted:0,placed:0,ingots:0},pw:{demand:0,cap:0,sat:1,avail:0,stored:0,room:0,flow:0},dead:false,won:false,hub:{x:m.hx,y:m.hy},outposts:m.outposts};
@@ -1046,7 +1139,7 @@ function afterLoad(){
  grid=new Array(W*H).fill(null);for(const b of S.buildings){grid[b.y*W+b.x]=b;if(b.type==='splitter'&&!(b.out&&b.rr))splitInit(b)}
  fogInit();me0.x=S.me.x;me0.y=S.me.y;route=goal=null;freeLook=false;press.on=false;updateSight();
  S.mobs=S.mobs||[];if(S.M.hp==null)Object.assign(S.M,{hp:BAL.mobs.hp,hurtT:BAL.mobs.regenDelay});
- livesInit();
+ livesInit();wxSaid=-1;
  S.night=S.night||{day:sun()<0?dayNum():0,due:0,gn:0,mult:1,made:0};
  fight=null;weaponCd=0;mapT=0;fx=[];flash=0;
  initTerrain();closePanel();cancelBuild();
@@ -1068,8 +1161,9 @@ const inv=id=>S.inv[id]||0;
 function addInv(id,n){S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id]}
 function afford(cost){for(const k in cost)if(inv(k)<cost[k])return false;return true}
 function pay(cost){for(const k in cost)addInv(k,-cost[k])}
-const unlockedB=t=>BUILD[t].bp?!!S.bp[BUILD[t].bp]:BUILD[t].tier<=S.phase;
-const unlockedR=r=>(RECIPES[r].tier||0)<=S.phase;
+const hiddenB=t=>BUILD[t].cl?!S.climate:!!BUILD[t].bp&&!S.bp[BUILD[t].bp]; // not on the hotbar at all: a blueprint not found yet, or not in this game's rules
+const unlockedB=t=>!hiddenB(t)&&(BUILD[t].bp?!!S.bp[BUILD[t].bp]:BUILD[t].tier<=S.phase);
+const unlockedR=r=>(RECIPES[r].tier||0)<=S.phase&&!(RECIPES[r].cl&&!S.climate);
 // The ≡ menu's lists. No DOM and no settings here, so check.js can test them.
 // Needed now: each part of this phase (or the beacon) not yet finished. more = what you still have to get, after what you
 // handed in and what you hold; 0 means you only need to submit (or build).
@@ -1086,7 +1180,7 @@ function queueRuns(q){const runs=[];
 // Hand recipes by the group of what they make, in that group's item order. Sifting makes a random ore: filed with Raw.
 function craftGroups(){
  const out=r=>r==='sift'?'dust':Object.keys(RECIPES[r].out)[0],pos=Object.fromEntries(IGROUPS.flatMap(G=>G.items).map((k,i)=>[k,i]));
- const rs=Object.keys(RECIPES).filter(r=>RECIPES[r].hand&&unlockedR(r)&&!(ONCE.has(out(r))&&(inv(out(r))||S.handQ.includes(r)))).sort((a,b)=>pos[out(a)]-pos[out(b)]);
+ const rs=Object.keys(RECIPES).filter(r=>RECIPES[r].hand&&unlockedR(r)&&!(ONCE.has(out(r))&&(inv(out(r))||S.handQ.includes(r)||r==='liner'&&inv('hardshell')))).sort((a,b)=>pos[out(a)]-pos[out(b)]);
  return IGROUPS.map(G=>({g:G.g,n:G.n,recipes:rs.filter(r=>G.items.includes(out(r)))})).filter(G=>G.recipes.length)}
 const catOf=t=>CATS.find(C=>C.b.includes(t)).c;
 const UPGRADABLE=['miner','smelter','assembler','sifter','condenser','planter','deepdrill'];
@@ -1167,7 +1261,7 @@ function circle(cx,cy,r,f){const R=r+.5;for(let y=Math.max(0,Math.floor(cy-R));y
 function updateSight(){
  mmDirty=true;lit.fill(0);glow.fill(0);const w=BAL.walk,mark=k=>{lit[k]=1;S.seen[k]=1};
  for(const b of S.buildings)if(b.type==='floodlight'&&b.lit)circle(b.x+.5,b.y+.5,BAL.light.range,k=>{mark(k);glow[k]=1}); // only floodlights glow
- circle(S.me.x,S.me.y,w.sight,mark);
+ circle(S.me.x,S.me.y,stormOn()?BAL.weather.sight:w.sight,mark);
  for(const b of S.buildings)if(!isBelt(b)&&!isWall(b)&&b.type!=='vault')circle(b.x+.5,b.y+.5,b.type==='hub'?w.hubSight:b.type==='turret'?BAL.mobs.turret.range:b.type==='gunturret'?BAL.mobs.gun.range:b.type==='survey'?BAL.ruins.survey.light:w.machineSight,mark);
  fogDirty=true}
 function nearestWalkable(cx,cy){let best=null,bd=Infinity;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot(x-cx,y-cy);if(d<bd&&walkable(x,y)){bd=d;best={x:x+.5,y:y+.5}}}return best}
@@ -1212,10 +1306,10 @@ const RES_T=new Set([T_HULL,T_DEBRIS,T_IRON,T_COPPER,T_SILICA,T_ICE,T_PLANT,T_TI
 const bareTile=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&S.seen[y*W+x]&&!at(x,y)&&!packAt(x,y);
 const isRes=(x,y)=>bareTile(x,y)&&RES_T.has(S.terr[y*W+x]);
 const isDust=(x,y)=>bareTile(x,y)&&isOpen(S.terr[y*W+x])&&S.terr[y*W+x]!==T_FLOOR;
-const lowMeter=()=>S.M.thirst<25?'Thirst':S.M.suit<20?'Suit power':S.M.hp<30?'Health':''; // the warning levels, where the beep starts
+const lowMeter=()=>{const M=S.M;return M.thirst<25?'Thirst low':M.suit<20?'Suit power low':M.hp<30?'Health low':M.core>40?'Too hot':M.core<34?'Too cold':''}; // the warning levels, where the beep starts
 const gName=(x,y)=>{const t=S.terr[y*W+x];return isNode(t)?NODE_NAME[t]:t===T_HULL||t===T_DEBRIS?'Hull wreckage':t===T_PLANT?'Dune Scrub':t===T_WRECK?'Escape pod':t===T_LOOT?'Supply crate':t===T_TERM?'Log terminal':t===T_BURROW?'Burrow':'Dust'};
 function keepGather(x,y){
- const lo=lowMeter();if(lo){toast(lo+' low: hold to gather.','bad');walkTo(x,y,null);return}
+ const lo=lowMeter();if(lo){toast(lo+': hold to gather.','bad');walkTo(x,y,null);return}
  Object.assign(gather,{keep:true,x,y,p:0});
  if(inReach(x,y,BAL.walk.gatherReach)){route=goal=null;gather.active=true}else{gather.active=false;walkTo(x,y,{act:'gather',x,y})}
 }
@@ -1425,11 +1519,11 @@ function die(msg){
  S.lives--;const p=dropPack(),w=wakeSpot();
  Object.assign(S.M,{thirst:100,suit:100,core:37,collapse:0,hp:BAL.mobs.hp,hurtT:BAL.mobs.regenDelay});
  for(const k in BAL.lives.kit){addInv(k,BAL.lives.kit[k]);trMade(k,BAL.lives.kit[k])}
- S.me.x=me0.x=w.x;S.me.y=me0.y=w.y;S.grace=BAL.lives.grace;
+ S.me.x=me0.x=w.x;S.me.y=me0.y=w.y;S.grace=BAL.lives.grace;if(S.climate){S.recover=BAL.lives.shelter;if(S.storm)S.storm=-1}
  route=goal=null;freeLook=false;press.on=false;mouse.down=false;gather.active=gather.keep=false;fight=null;mapT=0; // letting go to press Wake up does nothing
  updateSight();closePanel();cancelBuild();centerCam();
  running=false;save(true); // a reload can't undo a death
- showModal('wake',`${msg}${p?' Your pack, with everything you carried, lies where you fell.':''} You wake beside ${w.pod?'your Clone Pod':'the Hub'}.`);
+ showModal('wake',`${msg}${p?' Your pack, with everything you carried, lies where you fell.':''} You wake beside ${w.pod?'your Clone Pod':'the Hub'}.${S.climate?` For ${BAL.lives.shelter} seconds the weather can't hurt you.`:''}`);
 }
 function pickPack(p){
  let n=0;for(const k in p.inv){addInv(k,p.inv[k]);n+=p.inv[k]}
@@ -1539,7 +1633,6 @@ function tickBelt(b,dt){
  if(sp?splitRoute(b,a[0].id,a[0].o):give(at(b.x+DX[b.dir],b.y+DY[b.dir]),b.dir,a[0].id,a[0].o))a.shift();
 }
 // ================= SIMULATION =================
-const envTemp=()=>20+35*sun();
 function hasAll(buf,req){for(const k in req)if((buf[k]||0)<req[k])return false;return true}
 // Split total MW evenly among banks, each capped at lim(b) MW; what one can't take passes to the rest. Moves each bank's charge
 // (snapped to exactly 0 or 1 at the ends, so a full bank never looks one rounding step short), records its flow (+ in, − out) and
@@ -1556,6 +1649,7 @@ function wantsPower(b){
  if(d.recipes){const r=RECIPES[b.recipe];return !!r&&!(b.crafting&&b.prog>=1)&&(b.crafting||(hasAll(b.inB,r.in)&&outRoom(b,r)))} // a pod holding a finished shell draws nothing
  if(b.type==='miner')return total(b.outB)<10;
  if(b.type==='charger')return S.M.suit<99.9&&padNear(b);
+ if(b.type==='climate')return b.charge<1||inReach(b.x,b.y,BAL.climate.unit.range)&&climateNeed();
  if(b.type==='beacon')return b.charge<1;
  if(b.type==='vault')return !!b.pwr&&!b.open;
  if(b.type==='medstation')return S.M.hp<BAL.mobs.hp&&inReach(b.x,b.y,BAL.ruins.med.range);
@@ -1569,23 +1663,35 @@ function openVault(b){const bp=OUTPOSTS[outpostAt(b.x,b.y).t].bp;b.open=true;b.c
  toast(`Vault open: ${BUILD[bp].n} blueprint. It's on your hotbar.`,'good')}
 function rollSift(){let r=Math.random()*100;for(const [id,w] of SIFT_TABLE){if((r-=w)<0)return id}return 'iron_ore'}
 const siftRoll=()=>Math.random()<BAL.crystalChance?'crystal':rollSift(); // a crystal first, then today's odds
+// Warns once per event and drops fast-forward to 1×, so the 45 seconds are real ones. Sight follows a storm by its state, not by
+// catching the moment it starts. S.storm: 1 while you're living through one, -1 if you died in it, which doesn't count.
+let wxSaid=-1;
+function weatherTick(dt){
+ if(!S.climate)return;
+ if(S.recover>0)S.recover=Math.max(0,S.recover-dt);
+ const w=weatherAt(),st=!!w&&w.on&&w.storm;
+ if(st!==!!S.storm)sightDirty=true;
+ if(w&&!w.on&&wxSaid!==w.n){wxSaid=w.n;sfx('dusk');haptic('warning');if(S.speed>1)setSpeed(1);
+  toast(w.storm?'A dust storm is coming. Solar will stop and dust will wear you down outdoors.':waveBeats(w)?'A heat wave is coming, hotter than your suit covers. Only a Climate Unit shelters you from it.':'A heat wave is coming. Stock up on water.','bad')}
+ if(st)S.storm=S.storm||1;else if(S.storm){if(S.storm===1)S.stats.storms=(S.stats.storms||0)+1;S.storm=0}
+}
 function tick(dt){
- S.time+=dt;trTick(dt);
+ S.time+=dt;trTick(dt);weatherTick(dt);
  fightTick(dt);
  walkTick(dt);
  mobsTick(dt);
  if(gather.active&&!inReach(gather.x,gather.y,BAL.walk.gatherReach))stopGather();
- if(gather.keep&&gather.active&&lowMeter())stopGather(lowMeter()+' low');
+ if(gather.keep&&gather.active&&lowMeter())stopGather(lowMeter());
  if(gather.active){gather.p+=dt/gatherTime(gather.x,gather.y);if(gather.p>=1){gather.p=0;gather.got=true;doGather(gather.x,gather.y);if(!mouse.down&&!gather.keep)gather.active=false}}
  if(gather.keep&&!gather.active&&!(goal&&goal.act==='gather'))gather.keep=false; // the tile ran out, or something else ended it
  // power
  // Solar first, then burners. Spare power charges Battery Banks and a shortfall draws on them
  // (docs/specs/2026-12-16-battery-and-icons-design.md). cap is generation only; avail adds what banks supply.
  let demand=0;for(const b of S.buildings){b.want=wantsPower(b);if(b.want)demand+=BUILD[b.type].power*mkOf(b).power}
- const sf=Math.max(0,sun()),K=BAL.bank,banks=S.buildings.filter(b=>b.type==='bank'&&!b.off);
+ const sf=sunPower(),K=BAL.bank,banks=S.buildings.filter(b=>b.type==='bank'&&!b.off);
  const room=b=>Math.min(K.mw,(1-b.charge)*K.mj/dt),held=b=>Math.min(K.mw,b.charge*K.mj/dt); // MW a bank can take or give this step
  let solar=0,burn=0;
- for(const b of S.buildings)if(b.type==='solar'&&!b.off){b.gen=BAL.solarMW*sf;solar+=b.gen;b.on=sf>.05;b.st=sf>.05?'Generating':'Night — idle'}
+ for(const b of S.buildings)if(b.type==='solar'&&!b.off){b.gen=BAL.solarMW*sf;solar+=b.gen;b.on=sf>.05;b.st=sf>.05?'Generating':sun()>.05?'Dust storm':'Night — idle'}
  const want=demand+banks.reduce((t,b)=>t+room(b),0);
  for(const b of S.buildings)if(b.type==='burner'&&!b.off){if((demand>0||want>solar)&&b.fuel<=0&&(b.inB.biomass||0)>0){b.inB.biomass--;if(!b.inB.biomass)delete b.inB.biomass;b.fuel=BAL.biomassSeconds;trUsed('biomass');trM(b)[2]++}if(b.fuel>0)burn+=BAL.burnerMW}
  const cap=solar+burn;for(const b of banks)b.flow=0;
@@ -1641,19 +1747,26 @@ function tick(dt){
    else if(sat>=.98&&avail>0){b.charge+=dt/BAL.ruins.vault.time;b.on=true;b.st='Restoring power';if(b.charge>=1)openVault(b)}else b.st='Waiting for spare power'}
   else if(b.type==='medstation'){b.on=false;if(!b.want)b.st=S.M.hp>=BAL.mobs.hp?'Health full':'Stand within '+BAL.ruins.med.range+' tiles';
    else if(avail<=0)b.st='No power';else{S.M.hp=Math.min(BAL.mobs.hp,S.M.hp+BAL.ruins.med.heal*sat*dt);b.on=true;b.st='Healing'}}
+  else if(b.type==='climate'){const U=BAL.climate.unit;b.on=false; // on: sheltering you now (see shelter)
+   if(b.charge<1){if(avail<=0)b.st='No power';else{b.charge=Math.min(1,b.charge+dt*sat/U.start);b.st=`Starting up ${Math.floor(b.charge*100)}%`}}
+   else if(!inReach(b.x,b.y,U.range))b.st='Stand within '+U.range+' tiles';else if(!b.want)b.st='Not needed now';
+   else if(avail<=0)b.st='No power';else{b.on=true;b.st=sat<1?'Sheltering you, low power':'Sheltering you'}}
   else if(b.type==='survey')b.st='Surveying';
   else if(isWall(b))b.st='Standing';
   else if(b.type==='floodlight'){const on=sun()<0&&avail>0;b.on=on;b.st=sun()>=0?'Off by day':on?'Lit':'No power';if(!!b.lit!==on){b.lit=on;sightDirty=true}} // sight follows the light
   if(OUTPUTS.has(b.type))pushOut(b);
  }
  // survival
- const M=S.M,env=envTemp(),heat=clamp((env-30)/25,0,1),ext=clamp(Math.abs(env-22)/40,0,1);
- M.thirst=Math.max(0,M.thirst-(S.god?0:dt*(BAL.thirstDrain[0]+BAL.thirstDrain[1]*heat)));
- M.suit=Math.max(0,M.suit-(S.god?0:dt*(BAL.suitDrain[0]+BAL.suitDrain[1]*ext)*(inv('liner')?BAL.gear.liner:1)));
- if(M.suit>0)M.core+=(37-M.core)*Math.min(1,dt*.5);else M.core+=(env-M.core)*dt*.012;
+ const M=S.M,C=BAL.climate,sh=S.climate?shelter():0,env=sh?22:envTemp(),heat=S.climate?Math.max(0,(env-30)/25):clamp((env-30)/25,0,1),ext=clamp(Math.abs(env-22)/40,0,1);
+ M.thirst=Math.max(0,M.thirst-(S.god?0:dt*(BAL.thirstDrain[0]+BAL.thirstDrain[1]*heat)*(!sh&&heatOn()?BAL.weather.heatThirst:1)));
+ M.suit=Math.max(0,M.suit-(S.god?0:dt*(BAL.suitDrain[0]+BAL.suitDrain[1]*ext)*(inv('liner')||inv('hardshell')?BAL.gear.liner:1)));
+ if(!S.climate){if(M.suit>0)M.core+=(37-M.core)*Math.min(1,dt*.5);else M.core+=(env-M.core)*dt*C.drift}
+ else if(M.suit<=0&&!sh)M.core+=(env-M.core)*dt*C.drift; // no power: toward the outside air, whatever the suit
+ else{const o=sh?0:beyondSuit(),k=C.back*(sh||1)*dt;M.core+=o?o*dt*C.drift:clamp(37-M.core,-k,k)}
  if(M.thirst<=0){M.collapse+=dt;if(M.collapse>=20)die('You collapsed from dehydration.')}else M.collapse=Math.max(0,M.collapse-dt*2);
  if(M.core>=44)die('Heatstroke: your core temperature passed 44 °C.');
  if(M.core<=29)die('Hypothermia: your core temperature fell below 29 °C.');
+ if(stormOn()&&!dustSafe()){M.hurtT=0;M.hp=Math.max(0,M.hp-dt*BAL.weather.stormHp);if(M.hp<=0)die('The dust storm wore you down.')} // hurtT: no healing out in it
  for(const k of plantIdx)if(S.res[k]>0)S.res[k]=Math.max(0,S.res[k]-dt);
  if(S.handQ.length){const r=RECIPES[S.handQ[0]];S.handProg+=dt/handT(r);
   if(S.handProg>=1){S.handQ.shift();S.handProg=0;trCost(r.in); // paid when queued, refunded if cancelled: used only now
@@ -1688,11 +1801,12 @@ function devHTML(){
    <div><b>Machine time · target ${BAL.targetMinutes[i]} min</b><br>${stages.map(([n,s])=>`${n}: ${f(s/60)} min → <b>${Math.ceil(s/tgt)}</b>`).join('<br>')}
    <br>One machine per stage finishes in <b>${f(slow/60)} min</b>${raw.pod_core||raw.crystal?'<br>Pod Cores and Xeno Crystals: found in wrecks and sifting':''}</div>
    <div><b>Each night</b><br>${BAL.mobs.nights[i][0]} Skitters, ${BAL.mobs.nights[i][1]} Gnawers, ${BAL.mobs.nights[i][3]} Shellbacks, health ×${BAL.mobs.nights[i][2]}</div>
+   ${S.climate?`<div><b>Climate</b><br>${phaseTemps(i).map(v=>f(v)+' °C').reverse().join(' at noon, ')} at midnight. Lightest suit that covers it: ${SUITS[suitFor(i)]}</div>`:''}
    ${i===3?`<div><b>Power</b><br>${BAL.beacon.power} MW for ${BAL.beacon.chargeTime} s ≈ ${Math.ceil(BAL.beacon.power/BAL.burnerMW)} burners (${Math.ceil(BAL.beacon.chargeTime/BAL.biomassSeconds*BAL.beacon.power/BAL.burnerMW)} Biomass) or ${Math.ceil(BAL.beacon.power/BAL.solarMW)} solar panels at noon</div>`:''}</div>
    <div class="go" style="margin-top:6px"><button data-dev="jump" data-i="${i}">Jump to this phase</button><button data-dev="grant" data-i="${i}">Give me these parts</button></div>`;
  }
  h+=`<h2>Test tools</h2><div class="go"><button data-dev="god">${S.god?'Turn survival back on':'Pause survival (god mode)'}</button><button data-dev="refill">Refill meters</button><button data-dev="kit">Give 100 of every raw resource</button><button data-dev="rare">Give rare finds</button><button data-dev="quests">Finish open quests</button><button data-dev="reveal">Reveal whole map</button></div>
- <div class="go"><button data-dev="dusk">Skip to dusk</button><button data-dev="skitter">Spawn a Skitter</button><button data-dev="gnawer">Spawn a Gnawer</button><button data-dev="shellback">Spawn a Shellback</button><button data-dev="clear">Clear creatures</button><button data-dev="die">Die now</button><button data-dev="life">+1 life</button></div>
+ <div class="go"><button data-dev="dusk">Skip to dusk</button>${S.climate?'<button data-dev="weather">Skip to the next weather</button>':''}<button data-dev="skitter">Spawn a Skitter</button><button data-dev="gnawer">Spawn a Gnawer</button><button data-dev="shellback">Spawn a Shellback</button><button data-dev="clear">Clear creatures</button><button data-dev="die">Die now</button><button data-dev="life">+1 life</button></div>
  <div class="go"><button class="pri" id="m-close">Close (Esc)</button></div>`;
  return h;
 }
@@ -1700,11 +1814,12 @@ function devAction(a,i){
  S.dev=true; // a run where test tools were used isn't recorded
  if(a==='die'){closeModal();die('You pressed Die now in the balance panel.');return} // not back to this panel: it would cover the death screen
  if(a==='life'){S.lives=Math.min(BAL.lives.max,S.lives+1);toast(`Lives: ${S.lives}.`,'good')}
- if(a==='jump'){S.phase=i;S.submitted={};renderHotbar();renderMile();renderFab();toast(`Jumped to ${PHASES[i].n}.`,'good')}
+ if(a==='jump'){S.phase=i;S.submitted={};S.p1At=i?S.time-DAY:null;renderHotbar();renderMile();renderFab();toast(`Jumped to ${PHASES[i].n}.`,'good')}
  if(a==='grant'){const n=phaseNeed(i);for(const k in n)addInv(k,n[k]);toast('Parts added to inventory.','good')}
  if(a==='god'){S.god=!S.god;toast(S.god?'Survival paused — meters will not drain.':'Survival back on.')}
  if(a==='refill'){Object.assign(S.M,{thirst:100,suit:100,core:37,collapse:0,hp:BAL.mobs.hp})}
  if(a==='dusk'){const u=S.time/DAY+.04;S.time=(Math.floor(u)+(u%1<.5?.5:1.5)-.04)*DAY+.5;toast('Skipped to dusk.','good')}
+ if(a==='weather'){let n=0;while(weatherEvent(n).t0-BAL.weather.warn<=S.time)n++;S.time=weatherEvent(n).t0-BAL.weather.warn-1;toast('Skipped to the next weather.','good')}
  if(a==='skitter'||a==='gnawer'||a==='shellback'){if(sun()>=0)return toast('Creatures only come out at night: skip to dusk first.','bad');buildMaps();const k=spawnSpot();
   if(k<0)toast('No unlit spot 14 to 24 tiles away.','bad');else{spawnMob(a,k,BAL.mobs.nights[Math.min(S.phase,3)][2]);toast(`A ${a[0].toUpperCase()+a.slice(1)} is out.`,'good')}}
  if(a==='clear'){S.mobs=[];fight=null;toast('Creatures cleared.','good')}
@@ -1752,7 +1867,7 @@ function doGather(x,y){
  else if(isOpen(t)){const n=1+(Math.random()<.4?1:0);gain('dust',n);floatTxt('+'+n+' Dust','#f0cf9a',x,y);gotSound('dust')}
  else{floatTxt('Solid bedrock','#ff9a8a',x,y);gather.active=false}
 }
-function drink(){if(inv('water')<1)return toast('No water. Build a Condenser and feed it Ice Shards.','bad');if(S.M.thirst>97)return toast('You are not thirsty.');addInv('water',-1);trUsed('water');S.stats.drunk++;S.M.thirst=Math.min(100,S.M.thirst+30);S.M.core=Math.max(36,S.M.core-.5);toast('Gulp. Thirst +30','good')}
+function drink(){if(inv('water')<1)return toast('No water. Build a Condenser and feed it Ice Shards.','bad');if(S.M.thirst>97)return toast('You are not thirsty.');addInv('water',-1);trUsed('water');S.stats.drunk++;S.M.thirst=Math.min(100,S.M.thirst+30);if(!S.climate)S.M.core=Math.max(36,S.M.core-.5);toast('Gulp. Thirst +30','good')}
 function useMedkit(){if(inv('medkit')<1)return toast('No Medkits. Hand-craft one (3 Biomass, 1 Water, 1 Glass).','bad');if(S.M.hp>=BAL.mobs.hp)return toast('Health is already full.');
  addInv('medkit',-1);trUsed('medkit');S.M.hp=Math.min(BAL.mobs.hp,S.M.hp+BAL.gear.medkit);sfx('claim');haptic('light');toast('Medkit used. Health +'+BAL.gear.medkit,'good')}
 function upgrade(b){const n=(b.mk||1)+1,u=BAL.upgrades['mk'+n];if(!u||!UPGRADABLE.includes(b.type)||S.phase<u.tier)return;
@@ -1849,7 +1964,7 @@ function submitParts(){
  for(const k in P.req){const need=P.req[k]-(S.submitted[k]||0),m=Math.min(need,inv(k));if(m>0){addInv(k,-m);trUsed(k,m);S.submitted[k]=(S.submitted[k]||0)+m;n+=m}}
  if(!n)return toast('You have none of the required parts yet.','bad');
  if(Object.keys(P.req).every(k=>(S.submitted[k]||0)>=P.req[k])){
-  S.phase++;S.submitted={};sfx('phase');haptic('success');toast(`${P.n} complete! Unlocked: ${P.unlock}.`,'good');renderHotbar();renderFab();if(panelB)renderPanel();
+  S.phase++;S.submitted={};if(S.phase===1)S.p1At=S.time;sfx('phase');haptic('success');toast(`${P.n} complete! Unlocked: ${unlocks(P)}.`,'good');if(S.climate)toast(climateNote(),'bad',8000);renderHotbar();renderFab();if(panelB)renderPanel();
  }else toast(`Submitted ${n} part${n>1?'s':''}.`);
  renderMile();
 }
@@ -1989,14 +2104,14 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{keys={};mouse.down=false});
 function selectBuild(t){if(!unlockedB(t))return toast(`${BUILD[t].n} is locked — complete Phase ${BUILD[t].tier}.`,'bad');if(build.type===t){cancelBuild();return}build.type=t;endFight();stopGather();closePanel();if(SET.hotCat!==catOf(t))openCat(catOf(t));updateHotbar()}
 function cancelBuild(){build.type=null;build.lastBelt=null;updateHotbar()}
-function togglePause(){if(S.speed===0)setSpeed(lastSpeed||1);else{lastSpeed=S.speed;setSpeed(0)}}
-function setSpeed(s){S.speed=s;for(const b of document.querySelectorAll('#speed button'))b.classList.toggle('on',+b.dataset.s===s)}
-$('speed').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const s=+b.dataset.s;if(s>0)lastSpeed=s;setSpeed(s)}});
+function togglePause(){setSpeed(S.speed?0:lastSpeed)}
+function setSpeed(s){S.speed=s;if(s)lastSpeed=s;for(const b of document.querySelectorAll('#speed button'))b.classList.toggle('on',+b.dataset.s===s)}
+$('speed').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.s)});
 $('a-drink').onclick=()=>running&&drink();$('a-batt').onclick=()=>running&&useBattery();$('a-sift').onclick=()=>running&&enqueueHand('sift',1);$('a-med').onclick=()=>running&&useMedkit();
 $('gchip').onclick=()=>stopGather();$('btn-quests').onclick=()=>openBook();$('goal').onclick=()=>openBook(goalLine()?.q);$('btn-save').onclick=()=>save(false);$('btn-help').onclick=()=>showModal('help');
 
 // ================= UI: TOASTS / FLOATS / TIPS =================
-function toast(msg,kind){const d=document.createElement('div');d.className='toast '+(kind||'');d.textContent=msg;const box=$('toasts');box.appendChild(d);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>d.remove(),3800)}
+function toast(msg,kind,ms=3800){const d=document.createElement('div');d.className='toast '+(kind||'');d.textContent=msg;const box=$('toasts');box.appendChild(d);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>d.remove(),ms)}
 function floatTxt(txt,col,x,y){let wx,wy;if(x==null){wx=cam.x+(mouse.in?mouse.x:cv.clientWidth/2)/cam.z;wy=cam.y+(mouse.in?mouse.y:cv.clientHeight/2)/cam.z}else{wx=x*TILE+16;wy=y*TILE+6}floats.push({x:wx,y:wy,txt,col,life:1.4})}
 const tip=$('tip');
 function showTip(html,cx,cy){if(touchUI)return;tip.innerHTML=html;tip.classList.remove('hidden');const r=tip.getBoundingClientRect();let x=cx+16,y=cy+16;if(x+r.width>innerWidth-6)x=cx-r.width-12;if(y+r.height>innerHeight-6)y=cy-r.height-12;tip.style.left=x+'px';tip.style.top=y+'px'}
@@ -2044,7 +2159,7 @@ function showCanvasTip(cx,cy){
 // ================= UI: HOTBAR =================
 function renderHotbar(){
  const hb=$('hotbar'),no={};hb.innerHTML=''; // no: slots so far in each tab, which number them
- HOTBAR.filter(t=>!BUILD[t].bp||unlockedB(t)).forEach(t=>{const s=document.createElement('div'),key=no[catOf(t)]=(no[catOf(t)]||0)+1;s.className='slot'+(unlockedB(t)?'':' locked');s.dataset.t=t;
+ HOTBAR.filter(t=>!hiddenB(t)).forEach(t=>{const s=document.createElement('div'),key=no[catOf(t)]=(no[catOf(t)]||0)+1;s.className='slot'+(unlockedB(t)?'':' locked');s.dataset.t=t;
   const c=document.createElement('canvas');c.width=80;c.height=80;const g=c.getContext('2d');g.scale(80/36,80/36);g.translate(2,4);drawB(g,t,0,0,0,null,0);
   s.innerHTML=`<span class="k">${key}</span>`;s.appendChild(c);
   s.onclick=()=>running&&selectBuild(t);s.onmousemove=e=>showTip(buildTipHTML(t)+`<div class="m r">Hotkey ${key} · R rotates · right-click cancels</div>`,e.clientX,e.clientY);s.onmouseleave=hideTip;
@@ -2075,7 +2190,8 @@ $('btn-side').onclick=()=>{stopGather();$('app').classList.toggle('side-open')};
 const count=t=>S.buildings.filter(b=>b.type===t).length;
 const QBY=Object.fromEntries(QUESTS.map(q=>[q.id,q]));
 const qState=id=>S.quests[id]||0;
-const questOpen=q=>!qState(q.id)&&(q.ch<S.phase||q.needs.every(id=>qState(id)>0));
+const inBook=q=>!q.cl||!!S.climate;
+const questOpen=q=>!qState(q.id)&&inBook(q)&&(q.ch<S.phase||q.needs.every(id=>qState(id)>0));
 const qStateName=q=>{const s=qState(q.id);return s===2?'claimed':s===1?'ready':questOpen(q)?'open':'locked'};
 const hasPay=q=>Object.keys(q.pay).length>0;
 const questsReady=()=>QUESTS.filter(q=>qState(q.id)===1);
@@ -2099,7 +2215,7 @@ function claimQuest(id){const q=QBY[id];if(!q||qState(id)!==1)return false;for(c
 // deepest need here. Within a row, quests sit under the average position of their needs (fewer crossing lines)
 // and spread evenly: x runs 0..1 across the width. Returns {pos:{id:{r,x}}, rows}.
 function questLayout(ch){
- const qs=QUESTS.filter(q=>q.ch===ch),row={},rows=[],pos={};
+ const qs=QUESTS.filter(q=>q.ch===ch&&inBook(q)),row={},rows=[],pos={};
  for(const q of qs){const own=q.needs.filter(id=>QBY[id].ch===ch);row[q.id]=own.length?1+Math.max(...own.map(id=>row[id])):0;(rows[row[q.id]]=rows[row[q.id]]||[]).push(q)}
  const under=q=>{const own=q.needs.filter(id=>pos[id]);return own.length?own.reduce((t,id)=>t+pos[id].x,0)/own.length:0};
  for(const r of rows){r.sort((a,b)=>under(a)-under(b));r.forEach((q,i)=>pos[q.id]={r:row[q.id],x:(i+.5)/r.length})} // sort is stable: ties keep table order
@@ -2110,10 +2226,12 @@ function questLayout(ch){
 function renderMile(){
  const P=PHASES[S.phase];
  let h=`<h3><button class="fh" data-fold="mile"><span class="ft">Escape program</span><span id="mile-sum"></span></button></h3><div class="phasedots">${PHASES.map((_,i)=>`<i class="${i<S.phase?'done':i===S.phase?'cur':''}"></i>`).join('')}</div><div class="pn">${P.n}</div><div class="pdsc">${P.d}</div>`;
- if(P.req)h+=`<div id="reqs"></div><button id="btn-submit">Submit parts to Hub</button><div class="unl">Unlocks: <b>${P.unlock}</b></div>`;else h+='<div id="reqs"></div>';
+ if(P.req)h+=`<div id="reqs"></div><button id="btn-submit">Submit parts to Hub</button><div class="unl">Unlocks: <b>${unlocks(P)}</b></div>`;else h+='<div id="reqs"></div>';
+ if(S.climate)h+='<div class="pdsc" id="mile-clim" style="margin-top:6px"></div>';
  h+=`<button class="tipbox" id="tipbtn"><b>Next:</b> <span id="tiptxt"></span></button>`;
  $('sec-mile').innerHTML=h;$('sec-mile').classList.toggle('folded',!!SET.folds.mile);$('tipbtn').onclick=()=>openBook(nextQuest());const sb=$('btn-submit');if(sb)sb.onclick=()=>running&&submitParts();updateMile();
 }
+function updateSky(){const k=skyLine(),e=$('sky');e.classList.toggle('hidden',!k);$('main').classList.toggle('sky',!!k);if(k){e.classList.toggle('bad',!!k.bad);if(e.textContent!==k.t)e.textContent=k.t}}
 function updateMile(){
  const P=PHASES[S.phase],box=$('reqs');
  if(P.req){box.innerHTML=Object.keys(P.req).map(k=>{const s=S.submitted[k]||0,n=P.req[k];return `<div class="req ${s>=n?'ok':''}"><span>${it(k)} <span class="n">(have ${inv(k)})</span></span><span class="n">${s}/${n}</span><div class="bar"><i style="width:${s/n*100}%;background:${s>=n?'var(--good)':'var(--acc)'}"></i></div></div>`}).join('');
@@ -2121,6 +2239,7 @@ function updateMile(){
  else{const b=S.buildings.find(o=>o.type==='beacon');
   box.innerHTML=b?`<div class="req"><span>Beacon charge</span><span class="n">${Math.floor(b.charge*100)}%</span><div class="bar"><i style="width:${b.charge*100}%;background:#c68bff"></i></div></div><div class="pdsc">${esc(b.st)} · grid ${Math.round(Math.max(S.pw.cap,S.pw.avail||0))} MW available, ${Math.round(S.pw.demand)} MW demanded</div>`
    :'<div class="pdsc">Beacon cost: '+Object.keys(BUILD.beacon.cost).map(k=>`${it(k,BUILD.beacon.cost[k])} (${inv(k)})`).join(', ')+'</div>'}
+ const mc=$('mile-clim');if(mc){const [a,b]=phaseTemps(S.phase).map(Math.round),t=`Noon ${b} °C, midnight ${a} °C. Your suit covers ${rangeText()}.`;if(mc.textContent!==t)mc.textContent=t;mc.style.color=covered(S.phase)?'':'var(--bad)'}
  const nq=nextQuest();$('tipbtn').classList.toggle('hidden',!nq);if(nq)$('tiptxt').textContent=goalText(nq);
  const gl=goalLine(),ge=$('goal');ge.classList.toggle('hidden',!gl);if(gl){ge.classList.toggle('ready',gl.ready);if(ge.textContent!==gl.t)ge.textContent=gl.t}
  const b4=S.buildings.find(o=>o.type==='beacon'); // the folded one-line summary
@@ -2141,7 +2260,7 @@ function logsHTML(){S.newLog=0;const n=Object.keys(S.logs).length;
 <div class="go"><button id="m-close">Close (Esc)</button></div>`}
 function bookHTML(){
  if(book.ch===CHAPTERS.length)return logsHTML();
- const qs=QUESTS.filter(q=>q.ch===book.ch),{pos,rows}=questLayout(book.ch),ready=questsReady(),y=id=>pos[id].r*QROW+QROW/2;
+ const qs=QUESTS.filter(q=>q.ch===book.ch&&inBook(q)),{pos,rows}=questLayout(book.ch),ready=questsReady(),y=id=>pos[id].r*QROW+QROW/2;
  const cur=QBY[book.sel];
  if(!cur||cur.ch!==book.ch)book.sel=(qs.find(q=>qState(q.id)===1)||qs.find(q=>q.main&&questOpen(q))||qs.find(questOpen)||qs[0]).id;
  let lines='',nodes='';
@@ -2233,23 +2352,23 @@ function renderPanel(){
 ${b.open?'':`<div class="pd" style="margin-top:6px">Draws ${d.power} MW for ${BAL.ruins.vault.time} s while your grid has it to spare.</div><div class="pbtns"><button data-a="vault">${b.pwr?'Cut power':'Restore power'}</button></div>`}`;updatePanel();return}
  let h=`<div class="ph"><span>${d.n}${mkName(b)}</span><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="pd">${d.desc}</div>`;
  if(b.type==='splitter')h+='<div class="sub">Outputs</div>'+['Left','Front','Right'].map((n,i)=>`<label class="srow">${n}<select data-s="${i}">`
-  +['any','overflow','off',...Object.keys(ITEMS)].map(v=>`<option value="${v}"${b.out[i]===v?' selected':''}>${splitName(v)}</option>`).join('')+'</select></label>').join('')+'<div class="pst" id="mp-st"></div>';
+  +['any','overflow','off',...itemList()].map(v=>`<option value="${v}"${b.out[i]===v?' selected':''}>${splitName(v)}</option>`).join('')+'</select></label>').join('')+'<div class="pst" id="mp-st"></div>';
  else if(b.type==='tunnel')h+='<div class="pst" id="mp-st"></div>';
- else if(b.type==='outlet')h+='<label class="srow">Item<select data-o="item">'+['',...Object.keys(ITEMS).filter(k=>!ONCE.has(k))].map(v=>`<option value="${v}"${(b.item||'')===v?' selected':''}>${v?ITEMS[v].n:'None'}</option>`).join('')+'</select></label>'
+ else if(b.type==='outlet')h+='<label class="srow">Item<select data-o="item">'+['',...itemList().filter(k=>!ONCE.has(k))].map(v=>`<option value="${v}"${(b.item||'')===v?' selected':''}>${v?ITEMS[v].n:'None'}</option>`).join('')+'</select></label>'
   +'<div class="srow">Keep at least<span><button data-a="keep" data-d="-10" aria-label="Keep 10 fewer">−</button> <b id="mp-keep"></b> <button data-a="keep" data-d="10" aria-label="Keep 10 more">+</button></span></div><div class="pst" id="mp-st"></div>';
- else if(b.type!=='conveyor')h+=`<div class="pst" id="mp-st"></div>${tracked(b)&&b.type!=='clonepod'?'<div class="pd" id="mp-rate"></div>':''}${b.type==='hub'||isWall(b)||b.type==='floodlight'||b.type==='repairst'?'':'<div class="bar"><i id="mp-pg"></i></div>'}<div class="pd" id="mp-hp" style="margin-top:6px"></div><div id="mp-rep"></div>${UPGRADABLE.includes(b.type)?'<div id="mp-up"></div>':''}`;
+ else if(b.type!=='conveyor')h+=`<div class="pst" id="mp-st"></div>${tracked(b)&&b.type!=='clonepod'?'<div class="pd" id="mp-rate"></div>':''}${b.type==='hub'||isWall(b)||b.type==='floodlight'||b.type==='repairst'?'':'<div class="bar"><i id="mp-pg"></i></div>'}${b.type==='climate'?'<div class="pd" id="mp-clim" style="margin-top:6px"></div>':''}<div class="pd" id="mp-hp" style="margin-top:6px"></div><div id="mp-rep"></div>${UPGRADABLE.includes(b.type)?'<div id="mp-up"></div>':''}`;
  if(d.power)h+=`<div class="pd" style="margin-top:6px">Uses ${d.power*mkOf(b).power} MW</div>`;
  if(canSwitch(b))h+=`<div class="pbtns"><button data-a="halt">Switch ${b.halt?'on':'off'}</button>${b.type==='beacon'?`<button data-a="factory">${factoryOff()?'Switch the factory back on':'Switch off the factory'}</button>`:''}</div>`;
  if(d.recipes&&d.recipes.length>1)h+='<div class="sub">Recipe</div><div class="rlist">'+d.recipes.filter(unlockedR).map(r=>`<button class="rbtn ${b.recipe===r?'on':''}" data-a="recipe" data-r="${r}">${recipeHTML(r)}</button>`).join('')+'</div>';
  else if(d.recipes)h+=`<div class="sub">Recipe</div><div>${recipeHTML(d.recipes[0])}</div>`;
  if(b.type==='hub')h+=`<div class="sub">Escape program</div><div>${PHASES[S.phase].n}. Use the panel on the right to submit parts.</div>`;
  else if(b.type==='gunturret'||b.type==='repairst')h+='<div class="sub">Holds</div><div id="mp-in"></div>';
- else if(b.type==='charger'||b.type==='solar'||b.type==='beacon'||isWall(b)||b.type==='floodlight'||b.type==='turret'||b.type==='bank')h+='';
+ else if(b.type==='charger'||b.type==='climate'||b.type==='solar'||b.type==='beacon'||isWall(b)||b.type==='floodlight'||b.type==='turret'||b.type==='bank')h+='';
  else if(!isBelt(b)&&b.type!=='crate')h+=`<div class="cols"><div><div class="sub">${b.type==='crate'?'Contents':'Input'}</div><div id="mp-in"></div></div><div><div class="sub">${b.type==='burner'?'Fuel':'Output'}</div><div id="mp-out"></div></div></div>`;
  h+='<div class="pbtns">';
  if(d.recipes||b.type==='burner'||b.type==='gunturret'||b.type==='repairst')h+='<button data-a="load">Load inputs (L)</button>';
  if(OUTPUTS.has(b.type))h+='<button data-a="take">Take all</button>';
- if(b.type!=='hub'&&!isWall(b)&&b.type!=='floodlight'&&b.type!=='turret'&&b.type!=='gunturret'&&b.type!=='repairst')h+='<button data-a="rot">Rotate (R)</button>';
+ if(b.type!=='hub'&&!isWall(b)&&b.type!=='floodlight'&&b.type!=='turret'&&b.type!=='gunturret'&&b.type!=='repairst'&&b.type!=='climate')h+='<button data-a="rot">Rotate (R)</button>';
  if(b.type!=='hub')h+='<button data-a="del" class="danger">Deconstruct</button>';
  h+='</div>';if(b.type==='crate')h+='<div class="sub">Put in from your pack</div><div id="mp-fill"></div><div class="sub">Contents</div><div id="mp-in"></div>';
  // a crate's lists go below its buttons, contents last: a list that grows never pushes a button down or moves a row under your finger
@@ -2266,8 +2385,9 @@ function updatePanel(){
  const b=panelB;if(!b)return;if(!S.buildings.includes(b)||!inReach(b.x,b.y,BAL.walk.buildReach)){closePanel();return} // walked out of reach
  const st=$('mp-st'),pg=$('mp-pg');
  if(st){st.textContent=(b.st||'')+(b.type==='crate'?` · ${total(b.inB)} / 300 items`:b.type==='clonepod'?` · Shell ${Math.floor(b.prog*100)}% · Lives ${S.lives}/${BAL.lives.max}`:b.type==='bank'?` · ${Math.round(b.charge*BAL.bank.mj).toLocaleString('en-US')} / ${BAL.bank.mj.toLocaleString('en-US')} MJ`:'');st.style.color=b.st==='Switched off'?'var(--mut)':/No power|Low|Out of|full|Waiting|No recipe|Stand within|Offline|offline|Empty|Holding|Too far|Pick an|No exit|Off by day|Needs/.test(b.st)?'var(--acc)':'var(--good)';
-  let p=b.prog;if(b.type==='burner')p=b.fuel/BAL.biomassSeconds;if(b.type==='beacon'||b.type==='vault'||b.type==='bank')p=b.charge;if(b.type==='charger')p=S.M.suit/100;if(b.type==='solar')p=(b.gen||0)/BAL.solarMW;
+  let p=b.prog;if(b.type==='burner')p=b.fuel/BAL.biomassSeconds;if(b.type==='beacon'||b.type==='vault'||b.type==='bank'||b.type==='climate')p=b.charge;if(b.type==='charger')p=S.M.suit/100;if(b.type==='solar')p=(b.gen||0)/BAL.solarMW;
   if(pg)pg.style.cssText=`width:${clamp(p,0,1)*100}%;background:${b.type==='beacon'?'#c68bff':'var(--acc)'}`}
+ const cl=$('mp-clim');if(cl)cl.textContent=`Outside ${Math.round(envTemp())} °C · your suit covers ${rangeText()}`;
  const rl=$('mp-rate');if(rl){const m=machRate(b),r=RECIPES[b.recipe]; // nothing until it has 10 s of counts
   rl.textContent=!m||BUILD[b.type].recipes&&!r?'':`${b.type==='burner'?'Biomass':b.type==='miner'?ITEMS[b.res].n:r.out==='SIFT'?'Sifted ore':ITEMS[Object.keys(r.out)[0]].n} · ${rateNum(m.n)} a minute · ${b.type==='burner'?'burning':'busy'} ${Math.round(m.busy*100)}%`}
  const ln=o=>Object.keys(o).length?Object.keys(o).map(k=>`<div class="ln">${it(k)}<b>${o[k]}</b></div>`).join(''):'<div class="ln" style="color:var(--mut)">—</div>';
@@ -2300,7 +2420,7 @@ function updateUI(){
  $('v-suit').textContent=Math.ceil(M.suit)+'%';$('b-suit').style.width=M.suit+'%';$('m-suit').classList.toggle('warn',M.suit<20);
  $('v-hp').textContent=Math.ceil(M.hp);$('v-lives').textContent='♥'+S.lives;$('b-hp').style.width=M.hp/BAL.mobs.hp*100+'%';$('m-hp').classList.toggle('warn',M.hp<30);
  const ph=sunPhase(),hr=(ph*24+6)%24,day=dayNum(),isDay=sun()>0;
- $('i-env').innerHTML=`${isDay?'☀':'☾'} Day <b>${day}</b> · <b>${String(Math.floor(hr)).padStart(2,'0')}:${String(Math.floor(hr%1*60)).padStart(2,'0')}</b> · outside <b>${Math.round(envTemp())} °C</b>`;
+ $('i-env').innerHTML=`${isDay?'☀':'☾'} Day <b>${day}</b> · <b>${String(Math.floor(hr)).padStart(2,'0')}:${String(Math.floor(hr%1*60)).padStart(2,'0')}</b> · <span class="ow">outside </span><b>${Math.round(envTemp())} °C</b>`;
  const pw=S.pw;$('i-power').innerHTML=`Grid <b style="color:${pw.sat<1?'var(--bad)':'inherit'}">${Math.round(pw.demand)} / ${Math.round(pw.cap)} MW</b>${pw.room?` · <b>${Math.round((pw.stored||0)/pw.room*100)}%${pw.flow>0?' ▲':pw.flow<0?' ▼':''}</b>`:''}${pw.sat<1&&pw.demand>0?' · <b style="color:var(--bad)">low power</b>':''}`;
  const cnt=id=>'('+(inv(id)>99?'99+':inv(id))+')'; // capped so the four buttons keep one row on a phone; the inventory shows the exact count
  $('c-water').textContent=cnt('water');$('c-batt').textContent=cnt('battery');$('c-dust').textContent=cnt('dust');$('c-med').textContent=cnt('medkit');
@@ -2308,7 +2428,7 @@ function updateUI(){
  if(M.suit<=0&&running)toastOnce('suit','Suit power depleted! Core temperature is drifting. Swap a battery (E) or stand by a Charging Pad.');
  if(running)checkQuests();
  const nr=questsReady().length;$('q-badge').textContent=nr||'•';$('q-badge').classList.toggle('hidden',!nr&&!S.newLog);$('btn-quests').ariaLabel='Quest book'+(nr?`, ${nr} reward${nr>1?'s':''} waiting`:'')+(S.newLog?', new log':'');
- updateInv();updateHotbar();updateMile();updateFab();updateRates();updatePanel();
+ updateInv();updateHotbar();updateSky();updateMile();updateFab();updateRates();updatePanel();
 }
 const toastTimes={};function toastOnce(key,msg,every=6){if(!toastTimes[key]||rtime-toastTimes[key]>every){toastTimes[key]=rtime;toast(msg,'bad')}}
 
@@ -2474,9 +2594,12 @@ function render(rdt){
  // bitten: the screen edge flashes red
  if(flash>0){flash=Math.max(0,flash-rdt*2.5);ctx.setTransform(1,0,0,1,0,0);const w=cv.width,h=cv.height,gr=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.7);
   gr.addColorStop(0,'rgba(255,40,30,0)');gr.addColorStop(1,`rgba(255,40,30,${.45*flash})`);ctx.fillStyle=gr;ctx.fillRect(0,0,w,h)}
+ // weather: a warm tint in a heat wave, a sand-coloured haze in a storm
+ ctx.setTransform(dpr,0,0,dpr,0,0);const cw=cv.clientWidth,ch=cv.clientHeight,gale=stormFade(),hot=heatOn()?wxFade(weatherAt()):0;
+ if(gale||hot){ctx.fillStyle=gale?`rgba(176,128,72,${.42*gale})`:`rgba(255,110,30,${.13*hot})`;ctx.fillRect(0,0,cw,ch)}
  // dust motes
- ctx.setTransform(dpr,0,0,dpr,0,0);const cw=cv.clientWidth,ch=cv.clientHeight;ctx.fillStyle=`rgba(240,205,150,${.25-dark*.2})`;
- for(const m of motes){if(running&&S.speed)m.x+=m.v*rdt*S.speed;if(m.x>1)m.x-=1;ctx.fillRect(m.x*cw,(m.y+Math.sin(rtime*.7+m.x*9)*.01)*ch,m.s*2,m.s)}
+ ctx.fillStyle=`rgba(240,205,150,${.25-dark*.2+.35*gale})`;
+ for(const m of motes){if(running&&S.speed)m.x+=m.v*rdt*S.speed*(1+14*gale);if(m.x>1)m.x-=1;ctx.fillRect(m.x*cw,(m.y+Math.sin(rtime*.7+m.x*9)*.01)*ch,m.s*(2+10*gale),m.s)}
 }
 
 // ================= MODALS / SAVE =================
@@ -2567,7 +2690,8 @@ const CONTROLS=`<h2>Controls</h2><div class="keys touch-only">
 <span><kbd>Space</kbd> <kbd>T</kbd></span><span>Pause · cycle speed 1×/2×/4×</span>
 <span><kbd>\`</kbd></span><span>Balance panel: phase costs, jump to any phase, test tools</span></div>
 <p style="color:var(--mut)">You gather within ${BAL.walk.gatherReach} tiles, and build or use machines within ${BAL.walk.buildReach}. A Charging Pad charges your suit while you stand within ${BAL.walk.padRange}.</p>`;
-const BASICS=`<h2>Stay alive</h2><ul><li><b>Thirst</b> drains faster in the heat. Drink water canisters with <span class="mouse-only"><kbd>Q</kbd></span><span class="touch-only">the Drink button</span>; make more by melting Ice Shards in a Condenser.</li><li><b>Suit power</b> regulates your <b>core temperature</b>. If it hits zero your body drifts toward the outside air. Recharge by standing near a Charging Pad, or with a Battery Cell (<span class="mouse-only"><kbd>E</kbd></span><span class="touch-only">the Battery button</span>).</li></ul>
+const BASICS=cl=>`<h2>Stay alive</h2><ul><li><b>Thirst</b> drains faster in the heat. Drink water canisters with <span class="mouse-only"><kbd>Q</kbd></span><span class="touch-only">the Drink button</span>; make more by melting Ice Shards in a Condenser.</li><li><b>Suit power</b> holds your <b>core temperature</b> at 37 °C${cl?', inside the range your suit covers':''}. If it hits zero your body drifts toward the outside air. Recharge by standing near a Charging Pad, or with a Battery Cell (<span class="mouse-only"><kbd>E</kbd></span><span class="touch-only">the Battery button</span>).</li></ul>${cl?`
+<h2>Heat, cold and weather</h2><ul><li>Days get hotter and nights colder with each phase. Outside your suit's range your core temperature drifts, and 44 °C or 29 °C kills. A <b>Thermal Liner</b>, then a <b>Hardshell Suit</b>, cover more.</li><li>A <b>Climate Unit</b> keeps you safe within 3 tiles while it has power. It needs 60 seconds of power to start up, so build it before you need it.</li><li>From Day 3 there's a <b>dust storm</b> or a <b>heat wave</b> about every two days, with 45 seconds of warning. In a storm solar stops, you see 3 tiles, and dust wears you down unless you're within 3 tiles of the Hub or a Climate Unit. In a heat wave you get thirsty faster, and it can pass what your suit covers.</li></ul>`:''}
 <h2>Escape</h2><ul><li>Salvage scrap from the hull, sift dust for ore, and build a powered factory. Belt finished parts into the Hub and submit them to complete each phase of the escape program, ending with the <b>Planetary Escape Beacon</b>.</li></ul>`;
 // The New run screen (docs/specs/2026-12-13-runs-and-scoring-design.md). nr: the run being set up. nrFrom: the screen
 // Back returns to, as showModal's arguments; Back never resumes the placeholder game built behind the intro.
@@ -2635,7 +2759,7 @@ function showModal(kind,msg,src){
  :`<button class="pri" id="m-go"${cloudWait?' disabled':''}>${cloudWait?'Checking for a saved game…':'Begin survival'}</button><button id="m-new">New run options</button>`}<button id="m-how">How to play</button></div>`;
  else if(kind==='newer')c.innerHTML=`<h1>Newer version saved</h1><p>This game was saved by a newer version of Dustfall. Reload the page to get it.</p><div class="go"><button class="pri" id="m-reload">Reload</button></div>`;
  else if(kind==='cloud')c.innerHTML=`<h1>Another saved game</h1><p>Your Claude account holds a different game, saved ${ago(cloudNewer.savedAt)}. Saving this one would replace it.</p><div class="go"><button class="pri" id="m-cl">Load that game</button><button id="m-ck">Keep this one</button></div>`;
- else if(kind==='help')c.innerHTML=`<h1>Field manual</h1><p>Machines output through the <b style="color:var(--acc)">yellow arrow</b>. Belts pointing into a machine feed it from any side. Anything pushed into the Hub lands in your inventory. All machines share one power grid: if demand exceeds supply, everything slows. Any machine can be switched off from its panel.</p>${atStart?'':`<p style="color:var(--mut)">This run: ${S.run?esc(runName(S.run))+' · code '+esc(encodeCode(S.run)):'Normal · from an earlier version, no code'}</p>`}<div class="go"><button id="m-snd">Sound: ${SET.sound?'on':'off'}</button><button id="m-mm">Minimap: ${SET.minimap?'on':'off'}</button><button id="m-lt">Status lights: ${SET.lights?'on':'off'}</button>${canHaptic()?`<button id="m-hap">Haptics: ${SET.haptics?'on':'off'}</button>`:''}</div>${BASICS}${CONTROLS}<div class="go"><button class="pri" id="m-close">${atStart?'Back':'Back to the dunes'}</button>${atStart?'':'<button id="m-dev">Balance panel</button>'}</div>`;
+ else if(kind==='help')c.innerHTML=`<h1>Field manual</h1><p>Machines output through the <b style="color:var(--acc)">yellow arrow</b>. Belts pointing into a machine feed it from any side. Anything pushed into the Hub lands in your inventory. All machines share one power grid: if demand exceeds supply, everything slows. Any machine can be switched off from its panel.</p>${atStart?'':`<p style="color:var(--mut)">This run: ${S.run?esc(runName(S.run))+' · code '+esc(encodeCode(S.run)):'Normal · from an earlier version, no code'}</p>`}<div class="go"><button id="m-snd">Sound: ${SET.sound?'on':'off'}</button><button id="m-mm">Minimap: ${SET.minimap?'on':'off'}</button><button id="m-lt">Status lights: ${SET.lights?'on':'off'}</button>${canHaptic()?`<button id="m-hap">Haptics: ${SET.haptics?'on':'off'}</button>`:''}</div>${BASICS(S.climate)}${CONTROLS}<div class="go"><button class="pri" id="m-close">${atStart?'Back':'Back to the dunes'}</button>${atStart?'':'<button id="m-dev">Balance panel</button>'}</div>`;
  else if(kind==='log')c.innerHTML=`<div class="term"><h1>MERIDIAN DEEP · ${esc(logView.head)}</h1>${logView.ns.map(n=>`<h2>Log ${n} · ${esc(LOGS[n-1].title)}</h2><p>${esc(LOGS[n-1].text)}</p>`).join('')}</div><div class="go"><button class="pri" id="m-close">Close</button></div>`;
  else if(kind==='map')c.innerHTML=`<h1>Map</h1><canvas id="bigmap"></canvas><p class="mlegend"><span><i style="background:#fff"></i>You</span><span><i style="background:#ffb347"></i>Your buildings</span><span><i style="background:#ff3c28"></i>Escape pods</span><span><i style="background:#ffe066"></i>Packs</span><span><i class="dia"></i>Marked outposts</span></p><div class="go"><button id="m-close">Close (Esc)</button></div>`;
  else if(kind==='dev')c.innerHTML=devHTML();
@@ -2750,11 +2874,11 @@ function soundTick(rdt){
  const on=running&&S.speed>0&&!S.dead&&!S.won&&SET.sound,t=ac.currentTime;
  ambBus.gain.setTargetAtTime(on?BAL.sound.ambience:0,t,.15); // about half a second to fade
  if(!on)return;
- const night=clamp(-sun()*2,0,1),swell=.55+.45*Math.sin(rtime*.31)*Math.sin(rtime*.17);
- amb.wg.gain.setTargetAtTime(.5*swell,t,.5);amb.lp.frequency.setTargetAtTime(350+400*swell,t,.5);
+ const gale=stormFade(),night=clamp(-sun()*2,0,1),swell=.55+.45*Math.sin(rtime*.31)*Math.sin(rtime*.17);
+ amb.wg.gain.setTargetAtTime(.5*swell+1.1*gale,t,.5);amb.lp.frequency.setTargetAtTime(350+400*swell+500*gale,t,.5);
  amb.dg.gain.setTargetAtTime(.35*night,t,1);
  amb.hg.gain.setTargetAtTime(Math.min(.25,S.pw.demand*S.pw.sat/400),t,.3);
- const M=S.M;if((lowT-=rdt)<=0&&(M.thirst<25||M.suit<20||M.hp<30)){lowT=4;sfx('low')} // the HUD's own warning levels, every 4 real seconds
+ const M=S.M;if((lowT-=rdt)<=0&&lowMeter()){lowT=4;sfx('low')} // the HUD's own warning levels, every 4 real seconds
 }
 // Haptics: the iOS app's haptic engine through its message handler, else navigator.vibrate (Android). iPhone Safari has neither.
 const VIB={light:8,medium:18,heavy:[30,40,60],success:[12,60,24],warning:[40,80,40]};const lastH={};
