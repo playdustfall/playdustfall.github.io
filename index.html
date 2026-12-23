@@ -324,8 +324,8 @@ button.tipbox{display:block;width:100%;text-align:left}button.tipbox.bad{border-
 {
 // ================= DATA =================
 // ================= BALANCE — tune the game here =================
-// Every number that shapes pacing lives in this block. Press ` (backtick) in-game
-// to open the balance panel: it expands each phase into raw resources and machine time.
+// Every number that shapes pacing lives in this block. Turn on the debug menu
+// (tap the Field manual's title seven times), then press ` (backtick) in-game: it expands each phase into raw resources and machine time.
 const BAL={
  phases:[                                   // parts the Hub needs for each escape phase
   {iron_ingot:20,copper_ingot:10,scrap:25},  // Phase 1 → miner, assembler, sifter
@@ -2039,7 +2039,7 @@ const MNAME={smelter:'Smelter',assembler:'Assembler',condenser:'Condenser',plant
 function phaseNeed(i){return i<3?BAL.phases[i]:BAL.beacon.cost}
 function devHTML(){
  const f=n=>Math.round(n*10)/10;
- let h=`<h1>Balance panel</h1><p style="color:var(--acc)">This run: ${esc(runName(S.run||{d:'N',m:''}))}. The numbers below are this run's.</p><p style="color:var(--mut)">Each phase broken down to raw resources and machine time, using the numbers in the <b>BAL</b> block at the top of the script. The bold number is how many machines each stage needs (one recipe per machine, one ore type per miner) to finish in the target time, if they run nonstop. Real play loses time to building, so treat it as a minimum.</p>`;
+ let h=`<h1>Debug menu</h1><p style="color:var(--acc)">This run: ${esc(runName(S.run||{d:'N',m:''}))}. The numbers below are this run's.</p><p style="color:var(--mut)">Each phase broken down to raw resources and machine time, using the numbers in the <b>BAL</b> block at the top of the script. The bold number is how many machines each stage needs (one recipe per machine, one ore type per miner) to finish in the target time, if they run nonstop. Real play loses time to building, so treat it as a minimum.</p>`;
  for(let i=0;i<4;i++){
   const need=phaseNeed(i),{raw,mt}=expand(need),tgt=BAL.targetMinutes[i]*60;
   const stages=Object.keys(mt).map(rid=>[`${MNAME[RECIPES[rid].m]||RECIPES[rid].m} · ${RECIPES[rid].n}`,mt[rid]])
@@ -2063,7 +2063,7 @@ function devHTML(){
 }
 function devAction(a,i){
  S.dev=true; // a run where test tools were used isn't recorded
- if(a==='die'){closeModal();die('You pressed Die now in the balance panel.');return} // not back to this panel: it would cover the death screen
+ if(a==='die'){closeModal();die('You pressed Die now in the debug menu.');return} // not back to this panel: it would cover the death screen
  if(a==='rescue'){S.phase=3;win();return}
  if(a==='mast'){S.relay.got={...BAL.relay.cost};mastUp(S.buildings.find(b=>b.type==='mast'));renderMile()}
  if(a==='people'){S.col.n+=20;S.col.best=Math.max(S.col.best,S.col.n);toast(`${S.col.n} people live here now.`,'good')}
@@ -2351,7 +2351,7 @@ addEventListener('keydown',e=>{
  if(e.key.toLowerCase()==='m'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)){if(!e.repeat)toggleSound();return} // works on any screen, the help screen included; not while a splitter's list has focus, where M is type-ahead
  if(modalKind){if(e.key==='Escape'&&(modalKind==='run'||modalKind==='records')){modalKind==='run'?showModal(...nrFrom):showModal('run');return}
   if((e.key==='Escape'||e.key==='`')&&(modalKind==='help'||modalKind==='dev'||modalKind==='quests'||modalKind==='wake'||modalKind==='whole'||modalKind==='log'||modalKind==='map'))closeModal();return}
- if(e.key==='`'&&running){showModal('dev');return}
+ if(e.key==='`'&&running&&SET.debug){showModal('dev');return}
  const k=e.key.toLowerCase();keys[k]=true;
  const hk=e.metaKey||e.ctrlKey||e.altKey||/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)?null:hotKey(e);
  if(hk){if(!hk.tab){const s=document.querySelectorAll('#hotbar .slot:not(.off)')[hk.n];if(s)selectBuild(s.dataset.t)}else if(CATS[hk.n])openCat(CATS[hk.n].c);e.preventDefault();return}
@@ -3006,8 +3006,7 @@ const CONTROLS=cl=>`<h2>Controls</h2><div class="keys touch-only">
 <span><kbd>RMB</kbd> / <kbd>X</kbd></span><span>Cancel build · deconstruct (refund in proportion to health)</span>
 <span><kbd>Q</kbd> ${cl>=2?'<kbd>G</kbd> ':''}<kbd>E</kbd> <kbd>F</kbd> <kbd>H</kbd></span><span>Drink water ·${cl>=2?' eat ·':''} swap battery · hand-sift dust · use a Medkit</span>
 <span><kbd>L</kbd></span><span>Load the machine under the mouse, or the open panel's, with its inputs from your pack</span>
-<span><kbd>Space</kbd> <kbd>T</kbd></span><span>Pause · cycle speed 1×/2×/4×</span>
-<span><kbd>\`</kbd></span><span>Balance panel: phase costs, jump to any phase, test tools</span></div>
+<span><kbd>Space</kbd> <kbd>T</kbd></span><span>Pause · cycle speed 1×/2×/4×</span></div>
 <p style="color:var(--mut)">You gather within ${BAL.walk.gatherReach} tiles, and build or use machines within ${BAL.walk.buildReach}. A Charging Pad charges your suit while you stand within ${BAL.walk.padRange}.</p>`;
 const BASICS=cl=>`<h2>Stay alive</h2><ul><li><b>Thirst</b> drains faster in the heat. Drink water canisters with <span class="mouse-only"><kbd>Q</kbd></span><span class="touch-only">the Drink button</span>; make more by melting Ice Shards in a Condenser.</li><li><b>Suit power</b> holds your <b>core temperature</b> at 37 °C${cl?', inside the range your suit covers':''}. If it hits zero your body drifts toward the outside air. Recharge by standing near a Charging Pad, or with a Battery Cell (<span class="mouse-only"><kbd>E</kbd></span><span class="touch-only">the Battery button</span>).</li></ul>${cl?`
 <h2>Heat, cold and weather</h2><ul><li>Days get hotter and nights colder with each phase. Outside your suit's range your core temperature drifts, and 44 °C or 29 °C kills. A <b>Thermal Liner</b>, then a <b>Hardshell Suit</b>, cover more.</li><li>A <b>Climate Unit</b> keeps you safe within 3 tiles while it has power. It needs 60 seconds of power to start up, so build it before you need it.</li><li>From Day 3 there's a <b>dust storm</b> or a <b>heat wave</b> about every two days, with 45 seconds of warning. In a storm solar stops, you see 3 tiles, and dust wears you down unless you're within 3 tiles of the Hub or a Climate Unit. In a heat wave you get thirsty faster, and it can pass what your suit covers.</li></ul>`:''}
@@ -3084,7 +3083,7 @@ function showModal(kind,msg,src){
  :`<button class="pri" id="m-go"${cloudWait?' disabled':''}>${cloudWait?'Checking for a saved game…':'Begin survival'}</button><button id="m-new">New run options</button>`}<button id="m-how">How to play</button></div>`;
  else if(kind==='newer')c.innerHTML=`<h1>Newer version saved</h1><p>This game was saved by a newer version of Dustfall. Reload the page to get it.</p><div class="go"><button class="pri" id="m-reload">Reload</button></div>`;
  else if(kind==='cloud')c.innerHTML=`<h1>Another saved game</h1><p>Your Claude account holds ${saveCol(cloudNewer.save)||'a different game'}, saved ${ago(cloudNewer.savedAt)}. Saving this one would replace it.</p><div class="go"><button class="pri" id="m-cl">Load that game</button><button id="m-ck">Keep this one</button></div>`;
- else if(kind==='help')c.innerHTML=`<h1>Field manual</h1><p>Machines output through the <b style="color:var(--acc)">yellow arrow</b>. Belts pointing into a machine feed it from any side. Anything pushed into the Hub lands in your inventory. All machines share one power grid: if demand exceeds supply, everything slows. Any machine can be switched off from its panel.</p>${atStart?'':`<p style="color:var(--mut)">This run: ${S.run?esc(runName(S.run))+' · code '+esc(encodeCode(S.run)):'Normal · from an earlier version, no code'}</p>`}<div class="go"><button id="m-snd">Sound: ${SET.sound?'on':'off'}</button><button id="m-mm">Minimap: ${SET.minimap?'on':'off'}</button><button id="m-lt">Status lights: ${SET.lights?'on':'off'}</button>${canHaptic()?`<button id="m-hap">Haptics: ${SET.haptics?'on':'off'}</button>`:''}</div>${BASICS(S.climate)}${CONTROLS(S.climate)}<div class="go"><button class="pri" id="m-close">${atStart?'Back':'Back to the dunes'}</button>${atStart?'':'<button id="m-dev">Balance panel</button>'}</div>`;
+ else if(kind==='help')c.innerHTML=`<h1 id="m-title">Field manual</h1>${SET.debug?`<p style="color:var(--mut)">Debug menu is on. Tap the title seven times to hide it.</p>${atStart?'':'<div class="go"><button id="m-dev">Debug menu</button></div>'}`:''}<p>Machines output through the <b style="color:var(--acc)">yellow arrow</b>. Belts pointing into a machine feed it from any side. Anything pushed into the Hub lands in your inventory. All machines share one power grid: if demand exceeds supply, everything slows. Any machine can be switched off from its panel.</p>${atStart?'':`<p style="color:var(--mut)">This run: ${S.run?esc(runName(S.run))+' · code '+esc(encodeCode(S.run)):'Normal · from an earlier version, no code'}</p>`}<div class="go"><button id="m-snd">Sound: ${SET.sound?'on':'off'}</button><button id="m-mm">Minimap: ${SET.minimap?'on':'off'}</button><button id="m-lt">Status lights: ${SET.lights?'on':'off'}</button>${canHaptic()?`<button id="m-hap">Haptics: ${SET.haptics?'on':'off'}</button>`:''}</div>${BASICS(S.climate)}${CONTROLS(S.climate)}<div class="go"><button class="pri" id="m-close">${atStart?'Back':'Back to the dunes'}</button></div>`;
  else if(kind==='log')c.innerHTML=`<div class="term"><h1>MERIDIAN DEEP · ${esc(logView.head)}</h1>${logView.ns.map(n=>`<h2>Log ${n} · ${esc(LOGS[n-1].title)}</h2><p>${esc(LOGS[n-1].text)}</p>`).join('')}</div><div class="go"><button class="pri" id="m-close">Close</button></div>`;
  else if(kind==='map')c.innerHTML=`<h1>Map</h1><canvas id="bigmap"></canvas><p class="mlegend"><span><i style="background:#fff"></i>You</span><span><i style="background:#ffb347"></i>Your buildings</span><span><i style="background:#ff3c28"></i>Escape pods</span><span><i style="background:#ffe066"></i>Packs</span><span><i class="dia"></i>Marked places</span></p><div class="go"><button id="m-close">Close (Esc)</button></div>`;
  else if(kind==='dev')c.innerHTML=devHTML();
@@ -3119,6 +3118,7 @@ function showModal(kind,msg,src){
  const hp=$('m-hap');if(hp)hp.onclick=()=>{setSetting('haptics',!SET.haptics);haptic('light');showModal('help')};
  const wk=$('m-wake');if(wk)wk.onclick=closeModal;
  const dv=$('m-dev');if(dv)dv.onclick=()=>showModal('dev');
+ if(kind==='help'){let n=0;$('m-title').onclick=()=>{if(++n===7){setSetting('debug',!SET.debug);showModal('help')}}} // hidden on purpose: seven taps in one visit show or hide the debug menu, on this device only
  const lc=$('m-cl'),kc=$('m-ck');
  const rl=$('m-reload');if(rl)rl.onclick=()=>location.reload();
  if(lc)lc.onclick=()=>{const r=cloudNewer;if(!useSave(r.save))return;cloudRev=r.rev;cloudSent=r.save;try{localStorage.setItem(SAVE_KEY,r.save)}catch(e){}closeModal()};
